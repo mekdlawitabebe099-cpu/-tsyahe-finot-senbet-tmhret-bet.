@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ጸያሔ ፍኖት ሰንበት ትምህርት ቤት</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Firebase App & Realtime Database SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <!-- Balderas & Ethiopic Font Support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        @font-face {
+            font-family: 'Balderas';
+            src: local('Balderas'), local('Balderas Regular'), url('./Balderas.ttf') format('truetype'), url('./balderas.ttf') format('truetype');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Slayzi';
+            src: local('Slayzi'), local('Slayzi Regular'), url('./Slayzi.ttf') format('truetype'), url('./slayzi.ttf') format('truetype');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Sela';
+            src: local('Sela'), local('Sela Regular'), url('./Sela.ttf') format('truetype'), url('./sela.ttf') format('truetype');
+            font-display: swap;
+        }
+        * {
+            font-family: 'Balderas', 'Slayzi', 'Sela', 'Noto Sans Ethiopic', 'Nyala', 'Abyssinica SIL', sans-serif !important;
+        }
+        body {
+            background-color: #eef6fb;
+            padding-bottom: 85px;
+            user-select: none;
+        }
+        .brand-gradient {
+            background: linear-gradient(135deg, #004e75 0%, #0077b6 55%, #0096c7 100%);
+        }
+        .bottom-nav {
+            box-shadow: 0 -2px 10px rgba(0, 78, 117, 0.1);
+        }
+        .nav-item.active {
+            color: #006994;
+        }
+        .nav-item.active svg {
+            transform: translateY(-2px);
+        }
+        .card-shadow {
+            box-shadow: 0 2px 10px rgba(0, 105, 148, 0.08);
+        }
+        .cal-day:hover {
+            opacity: 0.92;
+        }
+        .cal-day.today-ring {
+            border: 2px dashed #004e75 !important;
+        }
+        .hymn-study-day {
+            background-color: #fef08a !important;
+            color: #422006 !important;
+            border-color: #eab308 !important;
+            font-weight: 800 !important;
+        }
+        .hymn-feast-day {
+            background-color: #800020 !important;
+            color: #ffffff !important;
+            border-color: #5c0017 !important;
+            font-weight: 800 !important;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex flex-col justify-center items-center p-5 brand-gradient text-white">
+        <div class="w-full max-w-sm bg-white text-gray-800 rounded-3xl p-6 shadow-2xl border-t-4 border-sky-600">
+            <div class="text-center mb-5">
+                <div class="w-40 h-40 mx-auto mb-3 rounded-2xl border-2 border-sky-200 shadow-md overflow-hidden bg-white flex items-center justify-center p-1.5">
+                    <img id="login-logo-img" src="logo.jpg" alt="ጸያሔ ፍኖት ሎጎ" class="w-full h-full object-contain">
+                </div>
+                <h1 id="login-school-title" class="text-xl font-extrabold text-sky-950">ጸያሔ ፍኖት ሰ/ት/ቤት</h1>
+                <div id="cloud-status" class="text-[10px] text-sky-700 font-bold mt-1.5">እየተገናኘ ነው...</div>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">የመግቢያ አይነት ይምረጡ</label>
+                    <select id="login-role" onchange="toggleLoginMode()" class="w-full p-3 border border-sky-200 rounded-xl bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-600 text-xs font-semibold text-sky-950">
+                        <option value="student">ተማሪ / አባል (በመለያ ቁጥር / ID)</option>
+                        <option value="admin1">ሥርዓትና ግንኙነት ክፍል</option>
+                        <option value="admin2">ጽሕፈት ቤት</option>
+                        <option value="education">ትምህርት ክፍል</option>
+                        <option value="hymn">መዝሙር ክፍል</option>
+                        <option value="prayer">ጸሎት ክፍል</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="login-input-label" class="block text-xs font-bold text-gray-700 mb-1">የመለያ ቁጥር (ID)</label>
+                    <input type="text" id="login-password" required placeholder="መለያ ቁጥር ያስገቡ" class="w-full p-3 border border-sky-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm">
+                </div>
+                <p id="login-error" class="text-red-600 text-xs hidden font-semibold text-center">የተሳሳተ መረጃ! እባክዎ እንደገና ይሞክሩ።</p>
+                <button type="submit" class="w-full brand-gradient text-white font-bold py-3 rounded-xl transition duration-200 shadow-md text-sm">
+                    ግባ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="hidden">
+        <!-- TOP HEADER -->
+        <header class="brand-gradient text-white p-3 sticky top-0 z-30 shadow-md flex justify-between items-center border-b-2 border-sky-300">
+            <div class="flex items-center gap-2.5">
+                <div class="w-12 h-12 rounded-xl border-2 border-white overflow-hidden bg-white flex items-center justify-center shadow p-0.5">
+                    <img id="header-logo-img" src="logo.jpg" alt="ሎጎ" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <h1 id="header-school-title" class="font-extrabold text-sm leading-tight">ጸያሔ ፍኖት ሰ/ት/ቤት</h1>
+                    <p id="user-role-badge" class="text-[11px] text-sky-100 font-medium"></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="auto-save-indicator" class="hidden text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-full font-bold">በራስ-ሰር ተቀምጧል</span>
+                <span id="live-clock" class="text-xs bg-black bg-opacity-20 px-2 py-1 rounded-lg font-mono text-white"></span>
+                <button onclick="logout()" title="ውጣ" class="text-xs bg-sky-950 hover:bg-black px-2.5 py-1.5 rounded-lg font-semibold border border-sky-400 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- PAGE 0: STUDENT / MEMBER PERSONAL ATTENDANCE PORTAL -->
+        <main id="page-student-portal" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <span id="sp-student-id-badge" class="text-[10px] bg-sky-100 text-sky-900 font-extrabold px-2.5 py-0.5 rounded-full"></span>
+                        <h2 id="sp-student-name" class="text-base font-extrabold text-sky-950 mt-1"></h2>
+                        <p id="sp-student-info" class="text-xs text-gray-600 mt-0.5"></p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1.5 mt-4 pt-3 border-t border-gray-100 text-center">
+                    <div class="bg-sky-50 p-2 rounded-xl border border-sky-200">
+                        <p id="sp-present-count" class="text-sm font-extrabold text-sky-700">0</p>
+                        <p class="text-[10px] font-bold text-sky-900">ተገኝቷል</p>
+                    </div>
+                    <div class="bg-red-50 p-2 rounded-xl border border-red-200">
+                        <p id="sp-absent-count" class="text-sm font-extrabold text-red-600">0</p>
+                        <p class="text-[10px] font-bold text-red-900">ቀርቷል</p>
+                    </div>
+                    <div class="bg-amber-50 p-2 rounded-xl border border-amber-200">
+                        <p id="sp-late-count" class="text-sm font-extrabold text-amber-600">0</p>
+                        <p class="text-[10px] font-bold text-amber-900">አርፍዷል</p>
+                    </div>
+                    <div class="bg-indigo-50 p-2 rounded-xl border border-indigo-200">
+                        <p id="sp-leave-count" class="text-sm font-extrabold text-indigo-700">0</p>
+                        <p class="text-[10px] font-bold text-indigo-900">ፍቃድ</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600 space-y-3">
+                <div class="flex justify-between items-center bg-sky-50 p-3 rounded-xl border border-sky-200">
+                    <button onclick="changeStudentMonth(-1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                    <div class="text-center">
+                        <h3 id="sp-cal-month-title" class="text-base font-extrabold text-sky-950"></h3>
+                        <p class="text-[10px] text-sky-700 font-semibold">የግል አቴንዳንስ የኢትዮጵያ ካላንደር</p>
+                    </div>
+                    <button onclick="changeStudentMonth(1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 text-[11px] font-bold py-1">
+                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-sky-600 inline-block"></span> <span>ተገኝቷል</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-red-600 inline-block"></span> <span>ቀርቷል</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-500 inline-block"></span> <span>አርፍዷል</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-block"></span> <span>ፍቃድ</span></div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-600 bg-gray-100 py-1.5 rounded-lg">
+                    <div>ሰኞ</div><div>ማክሰኞ</div><div>ረቡዕ</div><div>ሐሙስ</div><div>ዓርብ</div><div>ቅዳሜ</div><div>እሁድ</div>
+                </div>
+
+                <div id="sp-calendar-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs pt-1"></div>
+
+                <div id="sp-day-detail-box" class="mt-2 p-2.5 bg-sky-50 rounded-xl border border-sky-200 text-xs text-sky-950">
+                    ቀኑን በመጫን የዕለቱን ዝርዝር ይመልከቱ።
+                </div>
+            </div>
+
+            <!-- STUDENT SELF EMERGENCY LEAVE FORM -->
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <h3 class="text-sm font-extrabold text-sky-950">የድንገተኛ ፍቃድ ማስገቢያ</h3>
+                <form id="student-leave-form" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">ፕሮግራም (ከአንድ በላይ መምረጥ ይቻላል)</label>
+                        <div class="grid grid-cols-2 gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 text-xs">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-dept" value="ትምህርት" class="accent-sky-700 w-4 h-4"> <span>ትምህርት</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-dept" value="መዝሙር" class="accent-sky-700 w-4 h-4"> <span>መዝሙር</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-dept" value="ጸሎት" class="accent-sky-700 w-4 h-4"> <span>ጸሎት</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-dept" value="ትዕዛዘ ትናንትና ጸሎት" class="accent-sky-700 w-4 h-4"> <span>ትዕዛዘ ትናንትና ጸሎት</span></label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">የፍቃድ ዓይነት</label>
+                        <select id="sp-leave-type" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs bg-gray-50">
+                            <option value="ድንገተኛ የመቅረት ፍቃድ">ድንገተኛ የመቅረት ፍቃድ</option>
+                            <option value="ድንገተኛ የማርፈድ ፍቃድ">ድንገተኛ የማርፈድ ፍቃድ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">ምክንያት <span class="text-sky-700 font-bold">(ቢበዛ 2)</span></label>
+                        <div class="grid grid-cols-2 gap-2 bg-sky-50 p-2.5 rounded-xl border border-sky-200 text-xs">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-reason-cb" value="በትምህርት" onchange="limitStudentReasonSelection(this)" class="accent-sky-700 w-4 h-4"> <span>በትምህርት</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-reason-cb" value="በግል ጉዳይ" onchange="limitStudentReasonSelection(this)" class="accent-sky-700 w-4 h-4"> <span>በግል ጉዳይ</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-reason-cb" value="በስራ" onchange="limitStudentReasonSelection(this)" class="accent-sky-700 w-4 h-4"> <span>በስራ</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-reason-cb" value="በህመም" onchange="limitStudentReasonSelection(this)" class="accent-sky-700 w-4 h-4"> <span>በህመም</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sp-leave-reason-cb" value="በሌላ" onchange="limitStudentReasonSelection(this)" class="accent-sky-700 w-4 h-4"> <span>በሌላ</span></label>
+                        </div>
+                        <p id="sp-reason-limit-warning" class="text-[11px] text-red-600 font-semibold mt-1 hidden">ከሁለት ምክንያት በላይ መምረጥ አይቻልም!</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">የኢትዮጵያ ቀን</label>
+                            <input type="text" id="sp-leave-submitted-date" required placeholder="ኅዳር 17, 2019" class="w-full p-2 border border-gray-300 rounded-xl text-xs bg-gray-50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">የሚያገለግልበት ጊዜ</label>
+                            <input type="text" id="sp-leave-duration" required placeholder="ኅዳር 7 - ኅዳር 14" class="w-full p-2 border border-gray-300 rounded-xl text-xs bg-gray-50">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full brand-gradient text-white font-bold py-2.5 rounded-xl text-xs shadow">ፍቃድ ላክ</button>
+                </form>
+            </div>
+        </main>
+
+        <!-- ICON 1: STUDENTS / MEMBERS MANAGEMENT -->
+        <main id="page-students" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-sm font-extrabold text-sky-950">የተማሪዎች ብዛት ማጠቃለያ (7ኛ - 12ኛ ክፍል)</h2>
+                    <span id="summary-total-badge" class="text-xs bg-sky-900 text-white font-extrabold px-3 py-1 rounded-full">ጠቅላላ፡ 0</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
+                        <p id="summary-total-count" class="text-base font-extrabold text-sky-950">0</p>
+                        <p class="text-[10px] font-bold text-sky-800">አጠቃላይ ተማሪ</p>
+                    </div>
+                    <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-200">
+                        <p id="summary-male-count" class="text-base font-extrabold text-blue-800">0</p>
+                        <p class="text-[10px] font-bold text-blue-900">ወንድ</p>
+                    </div>
+                    <div class="bg-pink-50 p-2.5 rounded-xl border border-pink-200">
+                        <p id="summary-female-count" class="text-base font-extrabold text-pink-700">0</p>
+                        <p class="text-[10px] font-bold text-pink-900">ሴት</p>
+                    </div>
+                </div>
+                <div id="summary-grades-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+            </div>
+
+            <div id="admin1-register-box" class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 hidden">
+                <div class="flex justify-between items-center mb-3 gap-2">
+                    <h2 class="text-base font-bold text-sky-950 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        <span id="reg-form-title">አዲስ ተማሪ / አባል መመዝገቢያ (7ኛ - 12ኛ ክፍል)</span>
+                    </h2>
+                    <span class="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">Auto-Save ንቁ</span>
+                </div>
+
+                <form id="student-form" class="space-y-3">
+                    <input type="hidden" id="edit-student-id">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ሙሉ ስም</label>
+                            <input type="text" id="student-name" required placeholder="ሙሉ ስም" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">የክርስትና ስም</label>
+                            <input type="text" id="student-christian-name" required placeholder="የክርስትና ስም" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ጾታ</label>
+                            <select id="student-gender" required class="w-full p-2.5 border border-gray-300 rounded-xl text-xs bg-gray-50">
+                                <option value="ወንድ">ወንድ</option>
+                                <option value="ሴት">ሴት</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ዕድሜ</label>
+                            <input type="number" id="student-age" min="10" max="35" required placeholder="ዕድሜ" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ክፍል</label>
+                            <select id="student-grade" required class="w-full p-2.5 border border-gray-300 rounded-xl text-xs bg-gray-50">
+                                <option value="7ኛ ክፍል">7ኛ ክፍል</option>
+                                <option value="8ኛ ክፍል">8ኛ ክፍል</option>
+                                <option value="9ኛ ክፍል">9ኛ ክፍል</option>
+                                <option value="10ኛ ክፍል">10ኛ ክፍል</option>
+                                <option value="11ኛ ክፍል">11ኛ ክፍል</option>
+                                <option value="12ኛ ክፍል">12ኛ ክፍል</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- የኮንዶሚኒየም አድራሻ: ፕሮጀክት -> ብሎክ -> ቤት ቁጥር -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ፕሮጀክት</label>
+                            <input type="text" id="student-project" required placeholder="ፕሮጀክት ስም" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ብሎክ</label>
+                            <input type="text" id="student-block" required placeholder="ብሎክ ቁ." class="w-full p-2.5 border border-gray-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ቤት ቁጥር</label>
+                            <input type="text" id="student-house-no" required placeholder="ቤት ቁ." class="w-full p-2.5 border border-gray-300 rounded-xl text-xs">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">መለያ ቁጥር (ID)</label>
+                            <input type="text" id="student-custom-id" maxlength="4" pattern="\d{4}" required class="w-full p-2.5 border border-sky-300 bg-sky-50 rounded-xl text-xs font-bold text-sky-900 font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">ስልክ ቁጥር</label>
+                            <input type="tel" id="student-phone" required placeholder="09..." class="w-full p-2.5 border border-gray-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">የአገልግሎት ሁኔታ</label>
+                            <select id="student-service" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs bg-gray-50">
+                                <option value="የሚያገለግል">የሚያገለግል</option>
+                                <option value="ማሻሻያ የሚፈልግ">ማሻሻያ የሚፈልግ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" id="btn-submit-student" class="flex-1 brand-gradient text-white font-bold py-2.5 rounded-xl text-xs shadow">መዝግብ</button>
+                        <button type="button" onclick="regenerateFormFourDigitId()" class="bg-sky-100 text-sky-900 font-bold px-3 py-2.5 rounded-xl text-xs border border-sky-200">አዲስ ID</button>
+                        <button type="button" id="btn-cancel-edit" onclick="resetStudentForm()" class="hidden bg-gray-200 text-gray-700 font-bold px-3 py-2.5 rounded-xl text-xs">ሰርዝ</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="flex justify-between items-center">
+                <h2 class="text-base font-bold text-sky-950">የተማሪዎች / አባላት ዝርዝር (7ኛ - 12ኛ)</h2>
+                <span id="student-count-badge" class="text-xs bg-sky-100 text-sky-900 font-bold px-2.5 py-1 rounded-full">0</span>
+            </div>
+
+            <div class="flex gap-2">
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="search-student" onkeyup="renderStudents()" placeholder="በስም፣ በID፣ በፕሮጀክት/ብሎክ ወይም በክፍል ይፈልጉ..." class="w-full pl-9 pr-3 py-2 bg-white border border-sky-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sky-600">
+                </div>
+                <select id="filter-service" onchange="renderStudents()" class="bg-white border border-sky-200 rounded-xl px-2 py-2 text-xs font-semibold text-gray-700 focus:outline-none">
+                    <option value="all">ሁሉም ሁኔታ</option>
+                    <option value="የሚያገለግል">የሚያገለግል</option>
+                    <option value="ማሻሻያ የሚፈልግ">ማሻሻያ የሚፈልግ</option>
+                </select>
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+                <button onclick="setGradeFilter('all')" class="grade-tab active px-3 py-1.5 rounded-full text-xs font-bold bg-sky-700 text-white whitespace-nowrap" data-grade="all">ሁሉም (7-12)</button>
+                <button onclick="setGradeFilter('7ኛ ክፍል')" class="grade-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border whitespace-nowrap" data-grade="7ኛ ክፍል">7ኛ</button>
+                <button onclick="setGradeFilter('8ኛ ክፍል')" class="grade-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border whitespace-nowrap" data-grade="8ኛ ክፍል">8ኛ</button>
+                <button onclick="setGradeFilter('9ኛ ክፍል')" class="grade-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border whitespace-nowrap" data-grade="9ኛ ክፍል">9ኛ</button>
+                <button onclick="setGradeFilter('10ኛ ክፍል')" class="grade-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border whitespace-nowrap" data-grade="10ኛ ክፍል">10ኛ</button>
+                <button onclick="setGradeFilter('11ኛ ክፍል')" class="grade-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border whitespace-nowrap" data-grade="11ኛ ክፍል">11ኛ</button>
+                <button onclick="setGradeFilter('12ኛ ክፍል')" class="grade-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border whitespace-nowrap" data-grade="12ኛ ክፍል">12ኛ</button>
+            </div>
+
+            <div id="students-list" class="space-y-2.5"></div>
+        </main>
+
+        <!-- ADMIN1 ATTENDANCE PAGE (ሥርዓትና ግንኙነት ክፍል አቴንዳንስ መያዣ ገጽ + የአገልግሎት ስም ዝርዝር ማውጫ) -->
+        <main id="page-admin1-attendance" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-sky-950">አቴንዳንስ መያዣ (ሥርዓትና ግንኙነት ክፍል)</h2>
+                        <p class="text-[11px] text-gray-600">ፕሮግራም ይምረጡ፣ የተማሪዎችን አቴንዳንስ መዝግበው ያስቀምጡ</p>
+                    </div>
+                    <span id="admin1-att-eth-date" class="text-xs bg-sky-50 border border-sky-300 rounded-xl px-3 py-1.5 font-bold text-sky-950"></span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">ፕሮግራም / አገልግሎት</label>
+                        <select id="admin1-att-program" onchange="renderAdmin1AttendanceForm()" class="w-full p-2.5 border border-sky-200 rounded-xl text-xs bg-sky-50 font-bold text-sky-950">
+                            <option value="ትምህርት">ትምህርት</option>
+                            <option value="መዝሙር">መዝሙር</option>
+                            <option value="ጸሎት">ጸሎት</option>
+                            <option value="ትዕዛዘ ትናንትና ጸሎት">ትዕዛዘ ትናንትና ጸሎት</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">ቀን (የኢትዮጵያ)</label>
+                        <input type="text" id="admin1-att-date-label" readonly class="w-full p-2.5 border border-gray-200 rounded-xl text-xs bg-gray-100 font-bold text-sky-950">
+                    </div>
+                </div>
+
+                <div id="admin1-attendance-student-rows" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
+
+                <button type="button" onclick="saveAdmin1Attendance()" class="w-full brand-gradient text-white font-bold py-3 rounded-xl text-xs shadow">
+                    አቴንዳንስ መዝግብ (Save)
+                </button>
+            </div>
+
+            <!-- የአገልግሎት ስም ዝርዝር ማውጫ (ከ ... እስከ ... የቀን ገደብ ሰርች) -->
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600 space-y-3">
+                <div class="flex justify-between items-center flex-wrap gap-1">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-sky-950">የአገልግሎት ስም ዝርዝር ማውጫ</h3>
+                        <p class="text-[11px] text-gray-600">ከ — እስከ ባለው የቀን ገደብ በየአገልግሎቱ የተገኙበት ቀን ብዛት</p>
+                    </div>
+                    <span id="service-range-year-badge" class="text-[11px] bg-sky-100 text-sky-950 font-extrabold px-2.5 py-1 rounded-full"></span>
+                </div>
+
+                <div class="bg-sky-50/80 p-3 rounded-xl border border-sky-200 space-y-2.5 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-extrabold text-sky-950 mb-1">ከ (መነሻ ቀን)</label>
+                            <div class="grid grid-cols-2 gap-1">
+                                <select id="range-start-month" onchange="onRangeDateDropdownChange()" class="p-2 border border-sky-300 rounded-lg bg-white font-bold text-sky-950 text-[11px]"></select>
+                                <select id="range-start-day" onchange="renderServiceAttendanceIndex()" class="p-2 border border-sky-300 rounded-lg bg-white font-bold text-sky-950 text-[11px]"></select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold text-sky-950 mb-1">እስከ (መጨረሻ ቀን)</label>
+                            <div class="grid grid-cols-2 gap-1">
+                                <select id="range-end-month" onchange="onRangeDateDropdownChange()" class="p-2 border border-sky-300 rounded-lg bg-white font-bold text-sky-950 text-[11px]"></select>
+                                <select id="range-end-day" onchange="renderServiceAttendanceIndex()" class="p-2 border border-sky-300 rounded-lg bg-white font-bold text-sky-950 text-[11px]"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">አገልግሎት ይምረጡ</label>
+                            <select id="range-service-filter" onchange="renderServiceAttendanceIndex()" class="w-full p-2 border border-sky-200 rounded-lg bg-white font-bold text-sky-950 text-xs">
+                                <option value="all">ሁሉም አገልግሎቶች</option>
+                                <option value="ትምህርት">ትምህርት</option>
+                                <option value="መዝሙር">መዝሙር</option>
+                                <option value="ጸሎት">ጸሎት</option>
+                                <option value="ትዕዛዘ ትናንትና ጸሎት">ትዕዛዘ ትናንትና ጸሎት</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">በስም / ID ፈልግ</label>
+                            <input type="text" id="range-student-search" onkeyup="renderServiceAttendanceIndex()" placeholder="ስም ወይም ID..." class="w-full p-2 border border-sky-200 rounded-lg bg-white text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="service-index-results-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-0.5"></div>
+            </div>
+        </main>
+
+        <!-- ICON 2: ETHIOPIAN CALENDAR SYSTEM (ለጽሕፈት ቤት እና ለሥርዓትና ግንኙነት የመዝሙር ንግስ/ጥናት ካላንደር ይታያል) -->
+        <main id="page-reports" class="p-4 space-y-4 hidden">
+            <div class="flex justify-between items-center">
+                <h2 class="text-base font-bold text-sky-950 flex items-center gap-1.5">
+                    <svg class="w-5 h-5 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    <span>የኢትዮጵያ ካላንደር</span>
+                </h2>
+                <select id="cal-year-select" onchange="onYearChange()" class="bg-white border border-sky-300 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-900 focus:outline-none shadow-sm">
+                    <option value="2018">2018 ዓ.ም</option>
+                    <option value="2019">2019 ዓ.ም</option>
+                    <option value="2020">2020 ዓ.ም</option>
+                    <option value="2021">2021 ዓ.ም</option>
+                    <option value="2022">2022 ዓ.ም</option>
+                </select>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600 space-y-3">
+                <div class="flex justify-between items-center bg-sky-50 p-3 rounded-xl border border-sky-200">
+                    <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                    <div class="text-center">
+                        <h3 id="current-cal-month-title" class="text-base font-extrabold text-sky-950"></h3>
+                        <p id="today-eth-banner" class="text-[10px] text-sky-700 font-semibold"></p>
+                    </div>
+                    <button onclick="changeMonth(1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- የመዝሙር ክፍል የንግስ (በርገንዲ) እና የተከታታይ ጥናት (ብጫ) ማሳያ መግለጫ -->
+                <div class="flex flex-wrap justify-center gap-3 text-[10px] font-bold bg-gray-50 py-1.5 px-2 rounded-lg border border-gray-200">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded inline-block" style="background-color:#800020;"></span>
+                        <span class="text-gray-900">የንግስ / ክብር በዓል ቀን</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded inline-block border border-amber-500" style="background-color:#fef08a;"></span>
+                        <span class="text-gray-900">ተከታታይ ጥናት ቀናት (ከ... እስከ...)</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-600 bg-gray-100 py-1.5 rounded-lg">
+                    <div>ሰኞ</div><div>ማክሰኞ</div><div>ረቡዕ</div><div>ሐሙስ</div><div>ዓርብ</div><div>ቅዳሜ</div><div>እሁድ</div>
+                </div>
+
+                <div id="eth-calendar-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs pt-1"></div>
+
+                <div id="eth-date-details" class="mt-3 pt-3 border-t border-gray-100 space-y-2">
+                    <p id="selected-eth-date-title" class="text-xs font-bold text-sky-950"></p>
+                    <div id="eth-date-content" class="p-2.5 bg-sky-50 rounded-xl border border-sky-200 text-xs text-gray-700">
+                        እባክዎ የቀን መዝገብ ወይም ሪፖርት ለማየት ከላይ ካለው ካላንደር ላይ ቀን ይጫኑ።
+                    </div>
+                    <div id="shared-hymn-schedules-summary" class="space-y-1.5 pt-1"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ICON 3: HYMN REPORT -->
+        <main id="page-hymn" class="p-4 space-y-4 hidden">
+            <h2 class="text-base font-bold text-sky-950 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                </svg>
+                <span>የመዝሙር ክፍል የንግስ ሪፖርት</span>
+            </h2>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600 space-y-3">
+                <h3 class="text-sm font-bold text-sky-950">የተመዘገቡ የንግስ እና የመዝሙር ሪፖርቶች</h3>
+                <div id="hymn-reports-list" class="space-y-2 text-xs"></div>
+            </div>
+        </main>
+
+        <!-- ICON 4: ADMIN SETTINGS & LOGIN LOGS PAGE -->
+        <main id="page-admin-settings" class="p-4 space-y-4 hidden">
+            <div id="admin1-settings-card" class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3 hidden">
+                <h2 class="text-base font-extrabold text-sky-950">የአድሚን ሴቲንግ (Settings)</h2>
+                <form id="admin-settings-form" class="space-y-3 text-xs">
+                    <div class="bg-sky-50/70 p-3 rounded-xl border border-sky-200 space-y-2.5">
+                        <p class="font-extrabold text-sky-950">የሰንበት ትምህርት ቤቱ ስም እና ሎጎ</p>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">የሰንበት ትምህርት ቤቱ ስም</label>
+                            <input type="text" id="setting-school-name" required placeholder="ጸያሔ ፍኖት ሰ/ት/ቤት" class="w-full p-2.5 border border-sky-200 rounded-xl bg-white font-bold text-sky-950">
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-16 h-16 rounded-xl border-2 border-sky-300 bg-white overflow-hidden flex items-center justify-center p-1 shrink-0">
+                                <img id="setting-logo-preview" src="logo.jpg" alt="አዲስ ሎጎ ቅድመ እይታ" class="w-full h-full object-contain">
+                            </div>
+                            <div class="flex-1 space-y-1">
+                                <label class="block font-bold text-gray-700">አዲስ ሎጎ ምስል ይምረጡ</label>
+                                <input type="file" id="setting-logo-file" accept="image/*" onchange="handleLogoFileSelect(this)" class="w-full text-[11px] text-gray-700 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-sky-100 file:text-sky-900">
+                                <button type="button" onclick="resetLogoToDefault()" class="text-[10px] text-red-700 font-bold underline">ወደ ነባር ሎጎ መልስ</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">የተማሪ ወርሃዊ የፍቃድ ገደብ (ብዛት)</label>
+                        <input type="number" id="setting-monthly-leave-limit" min="1" max="10" required class="w-full p-2.5 border border-sky-200 rounded-xl bg-sky-50 font-bold">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">ሥርዓትና ግንኙነት ክፍል የይለፍ ቃል</label>
+                            <input type="password" id="setting-pass-admin1" required class="w-full p-2.5 border border-gray-300 rounded-xl bg-gray-50 font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">ጽሕፈት ቤት የይለፍ ቃል</label>
+                            <input type="password" id="setting-pass-admin2" required class="w-full p-2.5 border border-gray-300 rounded-xl bg-gray-50 font-mono">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">ትምህርት ክፍል ፓስወርድ</label>
+                            <input type="password" id="setting-pass-education" required class="w-full p-2 border border-gray-300 rounded-xl bg-gray-50 font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">መዝሙር ክፍል ፓስወርድ</label>
+                            <input type="password" id="setting-pass-hymn" required class="w-full p-2 border border-gray-300 rounded-xl bg-gray-50 font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">ጸሎት ክፍል ፓስወርድ</label>
+                            <input type="password" id="setting-pass-prayer" required class="w-full p-2 border border-gray-300 rounded-xl bg-gray-50 font-mono">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full brand-gradient text-white font-bold py-2.5 rounded-xl text-xs shadow">ሴቲንግ አስቀምጥ</button>
+                </form>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-sm font-extrabold text-sky-950">የመግቢያ መዝገብ (Login Logs / ዲቫይሶች)</h3>
+                    <span id="login-logs-count" class="text-[10px] bg-sky-100 text-sky-900 font-bold px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="login-logs-list" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
+            </div>
+        </main>
+
+        <!-- DEPT 1: EDUCATION DEPARTMENT (ትምህርት ክፍል) -->
+        <section id="dept-edu-attendance" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-sky-950">የትምህርት ቀን አቴንዳንስ እና ራንክ</h2>
+                        <p class="text-[11px] text-gray-600">በትምህርት ቀን የሚመጡ ተማሪዎች ዝርዝር፣ በሰዓቱ የተገኙ ራንክ እና ክትትል</p>
+                    </div>
+                    <span id="edu-selected-eth-label" class="text-xs bg-sky-50 border border-sky-300 rounded-xl px-3 py-1.5 font-bold text-sky-950"></span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
+                        <p id="edu-stat-total" class="text-base font-extrabold text-sky-950">0</p>
+                        <p class="text-[10px] font-bold text-sky-800">ጠቅላላ ተማሪዎች</p>
+                    </div>
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
+                        <p id="edu-stat-present" class="text-base font-extrabold text-sky-700">0</p>
+                        <p class="text-[10px] font-bold text-sky-900">የተገኙ ተማሪዎች</p>
+                    </div>
+                    <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                        <p id="edu-stat-ontime" class="text-base font-extrabold text-emerald-700">0 (0%)</p>
+                        <p class="text-[10px] font-bold text-emerald-900">በሰዓቱ / ራንክ</p>
+                    </div>
+                    <div class="bg-red-50 p-2.5 rounded-xl border border-red-200">
+                        <p id="edu-stat-followup" class="text-base font-extrabold text-red-600">0</p>
+                        <p class="text-[10px] font-bold text-red-900">ክትትል የሚያስፈልገው</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-sky-950">በትምህርት ቀን የሚመጡ ተማሪዎች ስም ዝርዝር</h3>
+                <div id="edu-attending-list" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-red-500 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-red-900">ክትትል የሚያስፈልጋቸው ተማሪዎች (የቀሩ / ያረፈዱ / ፍቃድ)</h3>
+                <div id="edu-followup-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <section id="dept-edu-calendar" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <div class="flex justify-between items-center bg-sky-50 p-3 rounded-xl border border-sky-200">
+                    <button onclick="changeDeptCalMonth('edu', -1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                    <div class="text-center">
+                        <h3 id="edu-cal-title" class="text-base font-extrabold text-sky-950"></h3>
+                        <p class="text-[10px] text-sky-700 font-semibold">የትምህርት አቴንዳንስ ካላንደር እና ክትትል</p>
+                    </div>
+                    <button onclick="changeDeptCalMonth('edu', 1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-600 bg-gray-100 py-1.5 rounded-lg">
+                    <div>ሰኞ</div><div>ማክሰኞ</div><div>ረቡዕ</div><div>ሐሙስ</div><div>ዓርብ</div><div>ቅዳሜ</div><div>እሁድ</div>
+                </div>
+                <div id="edu-cal-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs pt-1"></div>
+                <div id="edu-cal-detail" class="p-3 bg-sky-50 rounded-xl border border-sky-200 text-xs text-sky-950">
+                    የትምህርት አቴንዳንስ ዝርዝር ለማየት ከካላንደሩ ላይ ቀን ይጫኑ።
+                </div>
+            </div>
+        </section>
+
+        <!-- DEPT 2: HYMN DEPARTMENT (መዝሙር ክፍል - የንግስ ቀን (በርገንዲ) + ተከታታይ ጥናት (ብጫ) + ሪማርክ) -->
+        <section id="dept-hymn-attendance" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-sky-950">የመዝሙር ቀን አቴንዳንስ፣ ራንክ እና ክትትል</h2>
+                        <p class="text-[11px] text-gray-600">በመዝሙር ቀን የሚመጡ ተማሪዎች፣ የቀሩ / ፍቃድ ክትትል እና ሪፖርት</p>
+                    </div>
+                    <span id="hymn-selected-eth-label" class="text-xs bg-sky-50 border border-sky-300 rounded-xl px-3 py-1.5 font-bold text-sky-950"></span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
+                        <p id="hymn-stat-total" class="text-base font-extrabold text-sky-950">0</p>
+                        <p class="text-[10px] font-bold text-sky-800">ጠቅላላ ተማሪዎች</p>
+                    </div>
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
+                        <p id="hymn-stat-present" class="text-base font-extrabold text-sky-700">0</p>
+                        <p class="text-[10px] font-bold text-sky-900">የተገኙ ተማሪዎች</p>
+                    </div>
+                    <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                        <p id="hymn-stat-ontime" class="text-base font-extrabold text-emerald-700">0 (0%)</p>
+                        <p class="text-[10px] font-bold text-emerald-900">በሰዓቱ / ራንክ</p>
+                    </div>
+                    <div class="bg-red-50 p-2.5 rounded-xl border border-red-200">
+                        <p id="hymn-stat-followup" class="text-base font-extrabold text-red-600">0</p>
+                        <p class="text-[10px] font-bold text-red-900">የቀሩ / ፍቃድ / ክትትል</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- የንግስ / ክብር በዓል ቀን (ሪማርክ በበርገንዲ) እና የተከታታይ ጥናት ቀናት (ከ... እስከ... በብጫ) መወሰኛ -->
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 space-y-3" style="border-top-color:#800020;">
+                <div>
+                    <h3 class="text-sm font-extrabold text-gray-900">የንግስ / የክብር በዓል እና የተከታታይ ጥናት ቀናት</h3>
+                    <p class="text-[11px] text-gray-600">የንግስ በዓል ቀን (በርገንዲ)፣ ሪማርክ እና ተከታታይ ጥናት ቀናት «ከ ... እስከ ...» (ብጫ) ያስገቡ (ለመዝሙር እና ለጽሕፈት ቤት ካላንደር ይታያል)</p>
+                </div>
+
+                <form id="hymn-feast-study-form" class="space-y-2.5 text-xs">
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">የንግስ / የክብር በዓል ስም ወይም ሪማርክ</label>
+                        <input type="text" id="hymn-feast-remark" required placeholder="ለምሳሌ፡ የአብተማርያም ንግስ በዓል" class="w-full p-2.5 border border-gray-300 rounded-xl bg-gray-50 font-bold text-gray-900">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-extrabold mb-1" style="color:#800020;">የንግስ ቀን (ወር)</label>
+                            <select id="hymn-feast-month" class="w-full p-2 border rounded-xl bg-gray-50 font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1" style="color:#800020;">የንግስ ቀን (ቀን)</label>
+                            <input type="number" id="hymn-feast-day" min="1" max="30" value="14" required class="w-full p-2 border rounded-xl font-bold">
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-300 space-y-2">
+                        <p class="font-extrabold text-amber-950">ተከታታይ ጥናት የሚጠናባቸው ቀናት (ከ ... እስከ ...)</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-bold text-gray-700 mb-1">ከ (የጥናት መጀመሪያ ቀን)</label>
+                                <div class="grid grid-cols-2 gap-1">
+                                    <select id="hymn-study-start-month" class="p-1.5 border border-amber-300 rounded-lg bg-white font-bold text-[11px]"></select>
+                                    <input type="number" id="hymn-study-start-day" min="1" max="30" value="14" required class="p-1.5 border border-amber-300 rounded-lg bg-white font-bold text-[11px]">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-gray-700 mb-1">እስከ (የጥናት መጨረሻ ቀን)</label>
+                                <div class="grid grid-cols-2 gap-1">
+                                    <select id="hymn-study-end-month" class="p-1.5 border border-amber-300 rounded-lg bg-white font-bold text-[11px]"></select>
+                                    <input type="number" id="hymn-study-end-day" min="1" max="30" value="25" required class="p-1.5 border border-amber-300 rounded-lg bg-white font-bold text-[11px]">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full text-white font-bold py-2.5 rounded-xl text-xs shadow" style="background-color:#800020;">
+                        የንግስ እና የተከታታይ ጥናት ቀናት መዝግብ
+                    </button>
+                </form>
+
+                <div id="hymn-feast-study-list" class="space-y-2 pt-1"></div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-sky-950">በመዝሙር ቀን የሚመጡ ተማሪዎች</h3>
+                <div id="hymn-attending-list" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-red-500 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-red-900">በመዝሙር ቀን የቀሩ / ፍቃድ የተያዘላቸው ተማሪዎች</h3>
+                <div id="hymn-followup-list" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <h3 class="text-sm font-extrabold text-sky-950">የንግስ / የመዝሙር ሪፖርት መመዝገቢያ</h3>
+                <form id="dept-hymn-report-form" class="space-y-2.5 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">ወር (የኢትዮጵያ)</label>
+                            <select id="dept-hymn-rep-month" class="w-full p-2 border rounded-xl bg-gray-50">
+                                <option value="መስከረም">መስከረም</option>
+                                <option value="ጥቅምት">ጥቅምት</option>
+                                <option value="ኅዳር" selected>ኅዳር</option>
+                                <option value="ታኅሣሥ">ታኅሣሥ</option>
+                                <option value="ጥር">ጥር</option>
+                                <option value="የካቲት">የካቲት</option>
+                                <option value="መጋቢት">መጋቢት</option>
+                                <option value="ሚያዝያ">ሚያዝያ</option>
+                                <option value="ግንቦት">ግንቦት</option>
+                                <option value="ሰኔ">ሰኔ</option>
+                                <option value="ሐምሌ">ሐምሌ</option>
+                                <option value="ነሐሴ">ነሐሴ</option>
+                                <option value="ጳጉሜን">ጳጉሜን</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">ቀን (ቁጥር)</label>
+                            <input type="number" id="dept-hymn-rep-day" min="1" max="30" value="15" required class="w-full p-2 border rounded-xl">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">የንግስ በዓል ወይም የመዝሙር ሪፖርት</label>
+                        <textarea id="dept-hymn-rep-desc" required rows="2" placeholder="የመዝሙር / የንግስ ሪፖርት ያስገቡ..." class="w-full p-2 border rounded-xl"></textarea>
+                    </div>
+                    <button type="submit" class="w-full brand-gradient text-white font-bold py-2 rounded-xl shadow">ሪፖርት መዝግብ</button>
+                </form>
+                <div id="dept-hymn-reports-list" class="space-y-2 pt-1"></div>
+            </div>
+        </section>
+
+        <section id="dept-hymn-calendar" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <div class="flex justify-between items-center bg-sky-50 p-3 rounded-xl border border-sky-200">
+                    <button onclick="changeDeptCalMonth('hymn', -1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                    <div class="text-center">
+                        <h3 id="hymn-cal-title" class="text-base font-extrabold text-sky-950"></h3>
+                        <p class="text-[10px] text-sky-700 font-semibold">የመዝሙር አቴንዳንስ እና ንግስ ካላንደር</p>
+                    </div>
+                    <button onclick="changeDeptCalMonth('hymn', 1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 text-[10px] font-bold bg-gray-50 py-1.5 px-2 rounded-lg border border-gray-200">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded inline-block" style="background-color:#800020;"></span>
+                        <span class="text-gray-900">የንግስ ቀን</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded inline-block border border-amber-500" style="background-color:#fef08a;"></span>
+                        <span class="text-gray-900">ተከታታይ ጥናት (ከ... እስከ...)</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-600 bg-gray-100 py-1.5 rounded-lg">
+                    <div>ሰኞ</div><div>ማክሰኞ</div><div>ረቡዕ</div><div>ሐሙስ</div><div>ዓርብ</div><div>ቅዳሜ</div><div>እሁድ</div>
+                </div>
+                <div id="hymn-cal-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs pt-1"></div>
+                <div id="hymn-cal-detail" class="p-3 bg-sky-50 rounded-xl border border-sky-200 text-xs text-sky-950">
+                    የመዝሙር አቴንዳንስ ወይም የንግስ/ጥናት ዝርዝር ለማየት ከካላንደሩ ላይ ቀን ይጫኑ።
+                </div>
+            </div>
+        </section>
+
+        <!-- DEPT 3: PRAYER DEPARTMENT (ጸሎት ክፍል) -->
+        <section id="dept-prayer-attendance" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-sky-950">የጸሎት ቀን አቴንዳንስ፣ ራንክ እና ክትትል</h2>
+                        <p class="text-[11px] text-gray-600">በጸሎት ቀን የሚመጡ ተማሪዎች ዝርዝር፣ በሰዓቱ የተገኙ ራንክ እና ክትትል</p>
+                    </div>
+                    <span id="prayer-selected-eth-label" class="text-xs bg-sky-50 border border-sky-300 rounded-xl px-3 py-1.5 font-bold text-sky-950"></span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
+                        <p id="prayer-stat-total" class="text-base font-extrabold text-sky-950">0</p>
+                        <p class="text-[10px] font-bold text-sky-800">ጠቅላላ ተማሪዎች</p>
+                    </div>
+                    <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200">
+                        <p id="prayer-stat-present" class="text-base font-extrabold text-sky-700">0</p>
+                        <p class="text-[10px] font-bold text-sky-900">የተገኙ ተማሪዎች</p>
+                    </div>
+                    <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                        <p id="prayer-stat-ontime" class="text-base font-extrabold text-emerald-700">0 (0%)</p>
+                        <p class="text-[10px] font-bold text-emerald-900">በሰዓቱ / ራንክ</p>
+                    </div>
+                    <div class="bg-red-50 p-2.5 rounded-xl border border-red-200">
+                        <p id="prayer-stat-followup" class="text-base font-extrabold text-red-600">0</p>
+                        <p class="text-[10px] font-bold text-red-900">ክትትል የሚያስፈልገው</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-600 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-sky-950">በጸሎት ቀን የሚመጡ ተማሪዎች ስም ዝርዝር</h3>
+                <div id="prayer-attending-list" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-red-500 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-red-900">በጸሎት ቀን የቀሩ / ፍቃድ የተያዘላቸው ተማሪዎች</h3>
+                <div id="prayer-followup-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <section id="dept-prayer-calendar" class="p-4 space-y-4 hidden">
+            <div class="bg-white p-4 rounded-2xl card-shadow border-t-4 border-sky-700 space-y-3">
+                <div class="flex justify-between items-center bg-sky-50 p-3 rounded-xl border border-sky-200">
+                    <button onclick="changeDeptCalMonth('prayer', -1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                    <div class="text-center">
+                        <h3 id="prayer-cal-title" class="text-base font-extrabold text-sky-950"></h3>
+                        <p class="text-[10px] text-sky-700 font-semibold">የጸሎት አቴንዳንስ እና የአገልግሎት ክትትል ካላንደር</p>
+                    </div>
+                    <button onclick="changeDeptCalMonth('prayer', 1)" class="w-8 h-8 rounded-full bg-white border border-sky-300 text-sky-900 font-bold flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-600 bg-gray-100 py-1.5 rounded-lg">
+                    <div>ሰኞ</div><div>ማክሰኞ</div><div>ረቡዕ</div><div>ሐሙስ</div><div>ዓርብ</div><div>ቅዳሜ</div><div>እሁድ</div>
+                </div>
+                <div id="prayer-cal-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs pt-1"></div>
+                <div id="prayer-cal-detail" class="p-3 bg-sky-50 rounded-xl border border-sky-200 text-xs text-sky-950">
+                    የጸሎት ቀን ዝርዝር ለማየት ከካላንደሩ ላይ ቀን ይጫኑ።
+                </div>
+            </div>
+        </section>
+
+        <!-- DYNAMIC BOTTOM NAVIGATION BAR -->
+        <nav id="bottom-nav-bar" class="bottom-nav fixed bottom-0 left-0 right-0 bg-white border-t border-sky-100 flex justify-around items-center py-2 z-40"></nav>
+    </div>
+
+    <script>
+        const DEFAULT_SCHOOL_NAME = "ጸያሔ ፍኖት ሰንበት ትምህርት ቤት";
+        const DEFAULT_LOGO_SRC = "logo.jpg";
+
+        const ETH_MONTHS = [
+          "መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት",
+          "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜን"
+        ];
+        const WEEK_DAYS = ["እሁድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "ዓርብ", "ቅዳሜ"];
+        const GRADES_7_TO_12 = ["7ኛ ክፍል", "8ኛ ክፍል", "9ኛ ክፍል", "10ኛ ክፍል", "11ኛ ክፍል", "12ኛ ክፍል"];
+        const SERVICE_PROGRAMS = ["ትምህርት", "መዝሙር", "ጸሎት", "ትዕዛዘ ትናንትና ጸሎት"];
+
+        function isEthiopianLeapYear(year) { return year % 4 === 3; }
+        function getEthiopianMonthDays(year, month) {
+          if (month < 1 || month > 13) throw new Error("የወር ቁጥሩ ትክክል አይደለም");
+          if (month === 13) return isEthiopianLeapYear(year) ? 6 : 5;
+          return 30;
+        }
+        function gregorianToJDN(year, month, day) {
+          const a = Math.floor((14 - month) / 12);
+          const y = year + 4800 - a;
+          const m = month + 12 * a - 3;
+          return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+        }
+        function jdnToGregorian(jdn) {
+          const a = jdn + 32044;
+          const b = Math.floor((4 * a + 3) / 146097);
+          const c = a - Math.floor(146097 * b / 4);
+          const d = Math.floor((4 * c + 3) / 1461);
+          const e = c - Math.floor(1461 * d / 4);
+          const m = Math.floor((5 * e + 2) / 153);
+          const day = e - Math.floor((153 * m + 2) / 5) + 1;
+          const month = m + 3 - 12 * Math.floor(m / 10);
+          const year = 100 * b + d - 4800 + Math.floor(m / 10);
+          return new Date(Date.UTC(year, month - 1, day));
+        }
+        function ethiopianToGregorian(year, month, day) {
+          const maxDay = getEthiopianMonthDays(year, month);
+          if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) || year < 1 || day < 1 || day > maxDay) {
+            throw new Error("የኢትዮጵያ ቀን ትክክል አይደለም");
+          }
+          const jdn = 1724221 + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day - 1;
+          return jdnToGregorian(jdn);
+        }
+        function gregorianToEthiopian(date = new Date()) {
+          const jdn = gregorianToJDN(date.getFullYear(), date.getMonth() + 1, date.getDate());
+          const r = jdn - 1724221;
+          const cycle = Math.floor(r / 1461);
+          const remainder = r % 1461;
+          let yearInCycle, dayOfYear;
+          if (remainder < 365) { yearInCycle = 0; dayOfYear = remainder; }
+          else if (remainder < 730) { yearInCycle = 1; dayOfYear = remainder - 365; }
+          else if (remainder < 1096) { yearInCycle = 2; dayOfYear = remainder - 730; }
+          else { yearInCycle = 3; dayOfYear = remainder - 1096; }
+
+          const year = cycle * 4 + yearInCycle + 1;
+          const month = Math.floor(dayOfYear / 30) + 1;
+          const day = (dayOfYear % 30) + 1;
+          return { year, month, day, monthName: ETH_MONTHS[month - 1], weekDay: WEEK_DAYS[date.getDay()] };
+        }
+        function getTodayEthiopian() { return gregorianToEthiopian(new Date()); }
+        function formatEthiopianDate(date = new Date()) {
+          const et = gregorianToEthiopian(date);
+          return `${et.monthName} ${et.day}, ${et.year} ዓ.ም.`;
+        }
+        function ethToStorageKey(year, month, day) {
+          return ethiopianToGregorian(year, month, day).toISOString().slice(0, 10);
+        }
+        function getEthiopianCalendarMonth(year, month) {
+          const totalDays = getEthiopianMonthDays(year, month);
+          const firstDate = ethiopianToGregorian(year, month, 1);
+          const startDay = (firstDate.getUTCDay() + 6) % 7;
+          const days = [];
+          for (let day = 1; day <= totalDays; day++) {
+            const gregorianDate = ethiopianToGregorian(year, month, day);
+            days.push({ ethiopianDay: day, gregorianDate, weekDay: WEEK_DAYS[gregorianDate.getUTCDay()] });
+          }
+          return { year, month, monthName: ETH_MONTHS[month - 1], totalDays, startDay, days };
+        }
+        function previousEthiopianMonth(year, month) { return month === 1 ? { year: year - 1, month: 13 } : { year, month: month - 1 }; }
+        function nextEthiopianMonth(year, month) { return month === 13 ? { year: year + 1, month: 1 } : { year, month: month + 1 }; }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBvW0JLHO9oRIFnZypgIGY3x3hpQvVTkl4",
+            authDomain: "teyahifnot-new.firebaseapp.com",
+            databaseURL: "https://teyahifnot-new-default-rtdb.firebaseio.com",
+            projectId: "teyahifnot-new",
+            storageBucket: "teyahifnot-new.firebasestorage.app",
+            messagingSenderId: "859902203191",
+            appId: "1:859902203191:web:cc0aa0f37692902c7536b2",
+            measurementId: "G-PD7YD8ZXFC"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const rtdb = firebase.database();
+
+        const statusEl = document.getElementById('cloud-status');
+        rtdb.ref('.info/connected').on('value', (snap) => {
+            if (snap.val() === true) {
+                statusEl.textContent = "ዝግጁ ነው";
+                statusEl.className = "text-[10px] text-sky-700 font-bold mt-1.5";
+            } else {
+                statusEl.textContent = "እየተገናኘ ነው...";
+                statusEl.className = "text-[10px] text-amber-600 font-bold mt-1.5";
+            }
+        });
+
+        const DRAFT_STUDENT_KEY = "teyahifnot_draft_student_v2";
+        let autoSaveTimer = null;
+
+        function flashAutoSaveBadge() {
+            const badge = document.getElementById('auto-save-indicator');
+            if (!badge) return;
+            badge.classList.remove('hidden');
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => badge.classList.add('hidden'), 1800);
+        }
+
+        function saveStudentFormDraft() {
+            const editId = document.getElementById('edit-student-id')?.value || '';
+            const draft = {
+                editId,
+                name: document.getElementById('student-name')?.value || '',
+                christianName: document.getElementById('student-christian-name')?.value || '',
+                gender: document.getElementById('student-gender')?.value || 'ወንድ',
+                age: document.getElementById('student-age')?.value || '',
+                grade: document.getElementById('student-grade')?.value || '7ኛ ክፍል',
+                project: document.getElementById('student-project')?.value || '',
+                block: document.getElementById('student-block')?.value || '',
+                houseNo: document.getElementById('student-house-no')?.value || '',
+                customId: document.getElementById('student-custom-id')?.value || '',
+                phone: document.getElementById('student-phone')?.value || '',
+                service: document.getElementById('student-service')?.value || 'የሚያገለግል'
+            };
+            const hasAnyInput = draft.name || draft.christianName || draft.age || draft.project || draft.block || draft.houseNo || draft.phone || draft.editId;
+            if (hasAnyInput) {
+                localStorage.setItem(DRAFT_STUDENT_KEY, JSON.stringify(draft));
+                flashAutoSaveBadge();
+            }
+        }
+
+        function clearStudentFormDraft() {
+            localStorage.removeItem(DRAFT_STUDENT_KEY);
+        }
+
+        function restoreStudentFormDraft() {
+            try {
+                const raw = localStorage.getItem(DRAFT_STUDENT_KEY);
+                if (!raw) return false;
+                const d = JSON.parse(raw);
+                const hasContent = d.name || d.christianName || d.age || d.project || d.block || d.houseNo || d.phone || d.editId;
+                if (!hasContent) return false;
+
+                document.getElementById('edit-student-id').value = d.editId || '';
+                document.getElementById('student-name').value = d.name || '';
+                document.getElementById('student-christian-name').value = d.christianName || '';
+                document.getElementById('student-gender').value = d.gender || 'ወንድ';
+                document.getElementById('student-age').value = d.age || '';
+                document.getElementById('student-grade').value = d.grade || '7ኛ ክፍል';
+                document.getElementById('student-project').value = d.project || '';
+                document.getElementById('student-block').value = d.block || '';
+                document.getElementById('student-house-no').value = d.houseNo || '';
+                setFormFourDigitId(d.customId || generateUniqueFourDigitId(d.editId || null));
+                document.getElementById('student-phone').value = d.phone || '';
+                document.getElementById('student-service').value = d.service || 'የሚያገለግል';
+                if (d.editId) {
+                    document.getElementById('reg-form-title').textContent = "መረጃ ማስተካከያ (ራስ-ሰር የተቀመጠ)";
+                    document.getElementById('btn-cancel-edit').classList.remove('hidden');
+                }
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        ['student-name', 'student-christian-name', 'student-gender', 'student-age', 'student-grade', 'student-project', 'student-block', 'student-house-no', 'student-custom-id', 'student-phone', 'student-service'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', saveStudentFormDraft);
+                el.addEventListener('change', saveStudentFormDraft);
+            }
+        });
+
+        let appSettings = {
+            schoolName: DEFAULT_SCHOOL_NAME,
+            logoSrc: DEFAULT_LOGO_SRC,
+            monthlyLeaveLimit: 2,
+            passwords: {
+                admin1: "admin123",
+                admin2: "admin234",
+                education: "edu123",
+                hymn: "hymn123",
+                prayer: "prayer123"
+            }
+        };
+
+        let pendingLogoDataUrl = null;
+
+        function applyBrandingToUI() {
+            const name = (appSettings.schoolName && appSettings.schoolName.trim()) || DEFAULT_SCHOOL_NAME;
+            const logo = (appSettings.logoSrc && appSettings.logoSrc.trim()) || DEFAULT_LOGO_SRC;
+
+            document.title = name;
+            const loginTitle = document.getElementById('login-school-title');
+            const headerTitle = document.getElementById('header-school-title');
+            if (loginTitle) loginTitle.textContent = name;
+            if (headerTitle) headerTitle.textContent = name;
+
+            const loginLogo = document.getElementById('login-logo-img');
+            const headerLogo = document.getElementById('header-logo-img');
+            const previewLogo = document.getElementById('setting-logo-preview');
+            if (loginLogo) loginLogo.src = logo;
+            if (headerLogo) headerLogo.src = logo;
+            if (previewLogo && !pendingLogoDataUrl) previewLogo.src = logo;
+        }
+
+        function handleLogoFileSelect(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            if (file.size > 900 * 1024) {
+                alert("የሎጎ ምስል መጠን ከ 900KB መብለጥ የለበትም። እባክዎ ትንሽ ምስል ይምረጡ።");
+                input.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                pendingLogoDataUrl = ev.target.result;
+                const preview = document.getElementById('setting-logo-preview');
+                if (preview) preview.src = pendingLogoDataUrl;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetLogoToDefault() {
+            pendingLogoDataUrl = DEFAULT_LOGO_SRC;
+            const fileInput = document.getElementById('setting-logo-file');
+            if (fileInput) fileInput.value = '';
+            const preview = document.getElementById('setting-logo-preview');
+            if (preview) preview.src = DEFAULT_LOGO_SRC;
+        }
+
+        const ROLE_NAMES = {
+            admin1: "ሥርዓትና ግንኙነት ክፍል",
+            admin2: "ጽሕፈት ቤት",
+            education: "ትምህርት ክፍል",
+            hymn: "መዝሙር ክፍል",
+            prayer: "ጸሎት ክፍል",
+            student: "የተማሪ / የአባል ገጽ"
+        };
+
+        const ALL_VIEW_IDS = [
+            'page-student-portal',
+            'page-students', 'page-admin1-attendance', 'page-reports', 'page-hymn', 'page-admin-settings',
+            'dept-edu-attendance', 'dept-edu-calendar',
+            'dept-hymn-attendance', 'dept-hymn-calendar',
+            'dept-prayer-attendance', 'dept-prayer-calendar'
+        ];
+
+        let currentUserRole = null;
+        let loggedInStudent = null;
+        let currentGradeFilter = 'all';
+
+        const todayEth = getTodayEthiopian();
+        let currentCalYear = todayEth.year;
+        let currentMonth = todayEth.month;
+        let selectedDayNum = todayEth.day;
+
+        let spCalYear = todayEth.year;
+        let spCalMonth = todayEth.month;
+
+        const deptCalState = {
+            edu: { year: todayEth.year, month: todayEth.month },
+            hymn: { year: todayEth.year, month: todayEth.month },
+            prayer: { year: todayEth.year, month: todayEth.month }
+        };
+
+        let students = [], attendanceRecords = {}, hymnReports = {}, hymnFeastSchedules = [], leaveRecords = [], followupNotes = {}, loginLogs = [];
+
+        function populateSettingsInputs() {
+            if (!document.getElementById('setting-monthly-leave-limit')) return;
+            document.getElementById('setting-school-name').value = appSettings.schoolName || DEFAULT_SCHOOL_NAME;
+            const preview = document.getElementById('setting-logo-preview');
+            if (preview && !pendingLogoDataUrl) preview.src = appSettings.logoSrc || DEFAULT_LOGO_SRC;
+            document.getElementById('setting-monthly-leave-limit').value = appSettings.monthlyLeaveLimit || 2;
+            document.getElementById('setting-pass-admin1').value = appSettings.passwords.admin1 || 'admin123';
+            document.getElementById('setting-pass-admin2').value = appSettings.passwords.admin2 || 'admin234';
+            document.getElementById('setting-pass-education').value = appSettings.passwords.education || 'edu123';
+            document.getElementById('setting-pass-hymn').value = appSettings.passwords.hymn || 'hymn123';
+            document.getElementById('setting-pass-prayer').value = appSettings.passwords.prayer || 'prayer123';
+        }
+
+        rtdb.ref("settings").on("value", snapshot => {
+            const val = snapshot.val();
+            if (val) {
+                appSettings = {
+                    schoolName: (val.schoolName && String(val.schoolName).trim()) || DEFAULT_SCHOOL_NAME,
+                    logoSrc: (val.logoSrc && String(val.logoSrc).trim()) || DEFAULT_LOGO_SRC,
+                    monthlyLeaveLimit: Number(val.monthlyLeaveLimit) > 0 ? Number(val.monthlyLeaveLimit) : 2,
+                    passwords: {
+                        admin1: (val.passwords && val.passwords.admin1) || "admin123",
+                        admin2: (val.passwords && val.passwords.admin2) || "admin234",
+                        education: (val.passwords && val.passwords.education) || "edu123",
+                        hymn: (val.passwords && val.passwords.hymn) || "hymn123",
+                        prayer: (val.passwords && val.passwords.prayer) || "prayer123"
+                    }
+                };
+            }
+            applyBrandingToUI();
+            populateSettingsInputs();
+        });
+
+        rtdb.ref("loginLogs").on("value", snapshot => {
+            const list = [];
+            snapshot.forEach(child => list.push({ id: child.key, ...child.val() }));
+            loginLogs = list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            if (currentUserRole === 'admin1' || currentUserRole === 'admin2') {
+                renderLoginLogs();
+            }
+        });
+
+        document.getElementById('admin-settings-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (currentUserRole !== 'admin1') return;
+            const limitVal = Math.max(1, Number(document.getElementById('setting-monthly-leave-limit').value) || 2);
+            const schoolNameVal = document.getElementById('setting-school-name').value.trim() || DEFAULT_SCHOOL_NAME;
+            const logoVal = pendingLogoDataUrl || appSettings.logoSrc || DEFAULT_LOGO_SRC;
+
+            const nextSettings = {
+                schoolName: schoolNameVal,
+                logoSrc: logoVal,
+                monthlyLeaveLimit: limitVal,
+                passwords: {
+                    admin1: document.getElementById('setting-pass-admin1').value.trim() || 'admin123',
+                    admin2: document.getElementById('setting-pass-admin2').value.trim() || 'admin234',
+                    education: document.getElementById('setting-pass-education').value.trim() || 'edu123',
+                    hymn: document.getElementById('setting-pass-hymn').value.trim() || 'hymn123',
+                    prayer: document.getElementById('setting-pass-prayer').value.trim() || 'prayer123'
+                }
+            };
+            rtdb.ref("settings").set(nextSettings).then(() => {
+                appSettings = nextSettings;
+                pendingLogoDataUrl = null;
+                const fileInput = document.getElementById('setting-logo-file');
+                if (fileInput) fileInput.value = '';
+                applyBrandingToUI();
+                flashAutoSaveBadge();
+                alert("ሴቲንግ፣ ስም እና ሎጎ በትክክል ተቀምጧል!");
+            }).catch((err) => {
+                alert("ማስቀመጥ አልተቻለም፡ " + (err && err.message ? err.message : "እባክዎ እንደገና ይሞክሩ።"));
+            });
+        });
+
+        function recordLoginEvent(roleKey, accountLabel) {
+            const now = new Date();
+            const ua = navigator.userAgent || 'Unknown Device';
+            const platform = navigator.platform || '';
+            rtdb.ref("loginLogs").push({
+                role: roleKey,
+                accountLabel,
+                ethDate: formatEthiopianDate(now),
+                timeText: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                deviceInfo: `${platform ? platform + ' • ' : ''}${ua.slice(0, 90)}`,
+                timestamp: now.getTime()
+            }).catch(() => {});
+        }
+
+        function renderLoginLogs() {
+            const list = document.getElementById('login-logs-list');
+            const badge = document.getElementById('login-logs-count');
+            if (badge) badge.textContent = `${loginLogs.length}`;
+            if (!list) return;
+            if (!loginLogs.length) {
+                list.innerHTML = `<p class="text-gray-500 text-center py-3">ምንም የመግቢያ መዝገብ የለም።</p>`;
+                return;
+            }
+            list.innerHTML = loginLogs.slice(0, 40).map(log => `
+                <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200 space-y-0.5">
+                    <div class="flex justify-between items-center">
+                        <span class="font-extrabold text-sky-950">${log.accountLabel || log.role}</span>
+                        <span class="text-[10px] text-sky-800 font-bold">${log.ethDate || ''} • ${log.timeText || ''}</span>
+                    </div>
+                    <p class="text-[10px] text-gray-600 break-all">${log.deviceInfo || ''}</p>
+                </div>
+            `).join('');
+        }
+
+        function generateUniqueFourDigitId(excludeStudentId = null) {
+            const usedIds = new Set(
+                students
+                    .filter(s => s.id !== excludeStudentId && s.customId)
+                    .map(s => String(s.customId).trim())
+            );
+            let candidate = "";
+            let safety = 0;
+            do {
+                candidate = String(Math.floor(1000 + Math.random() * 9000));
+                safety++;
+            } while (usedIds.has(candidate) && safety < 9000);
+            return candidate;
+        }
+
+        function setFormFourDigitId(idValue) {
+            const input = document.getElementById('student-custom-id');
+            if (input) input.value = idValue;
+        }
+
+        function regenerateFormFourDigitId() {
+            const editId = document.getElementById('edit-student-id')?.value || null;
+            setFormFourDigitId(generateUniqueFourDigitId(editId));
+            saveStudentFormDraft();
+        }
+
+        function refreshAllActiveViews() {
+            if (currentUserRole === 'admin1' || currentUserRole === 'admin2') {
+                renderStudents();
+                renderEthCalendar();
+                renderHymnReportsList();
+                if (currentUserRole === 'admin1') {
+                    renderAdmin1AttendanceForm();
+                    renderServiceAttendanceIndex();
+                }
+                const editId = document.getElementById('edit-student-id')?.value;
+                const curIdVal = document.getElementById('student-custom-id')?.value;
+                if (!editId && !curIdVal) setFormFourDigitId(generateUniqueFourDigitId());
+            } else if (currentUserRole === 'education' || currentUserRole === 'hymn' || currentUserRole === 'prayer') {
+                renderDepartmentViews();
+            } else if (currentUserRole === 'student' && loggedInStudent) {
+                const updated = students.find(s => s.id === loggedInStudent.id);
+                if (updated) loggedInStudent = updated;
+                renderStudentPortal();
+            }
+        }
+
+        rtdb.ref("students").on("value", snapshot => {
+            const nextStudents = [];
+            snapshot.forEach(child => {
+                nextStudents.push({ id: child.key, ...child.val() });
+            });
+            students = nextStudents;
+            refreshAllActiveViews();
+        });
+
+        rtdb.ref("attendance").on("value", snapshot => {
+            attendanceRecords = snapshot.val() || {};
+            if (currentUserRole === 'admin1') {
+                renderAdmin1AttendanceForm();
+                renderServiceAttendanceIndex();
+            }
+            if (currentUserRole === 'education' || currentUserRole === 'hymn' || currentUserRole === 'prayer') renderDepartmentViews();
+            else if (currentUserRole === 'student' && loggedInStudent) renderStudentPortal();
+        });
+
+        rtdb.ref("hymnReports").on("value", snapshot => {
+            const raw = snapshot.val() || {};
+            hymnReports = {};
+            Object.keys(raw).forEach(k => { hymnReports[k] = typeof raw[k] === 'object' ? raw[k].description : raw[k]; });
+            if (currentUserRole === 'admin1' || currentUserRole === 'admin2') {
+                renderEthCalendar();
+                renderHymnReportsList();
+            } else if (currentUserRole === 'hymn' || currentUserRole === 'prayer') {
+                renderDepartmentViews();
+            }
+        });
+
+        /* የመዝሙር ክፍል የንግስ ቀን (በርገንዲ) እና የተከታታይ ጥናት ቀናት (ብጫ) ዳታቤዝ */
+        rtdb.ref("hymnFeastSchedules").on("value", snapshot => {
+            const list = [];
+            snapshot.forEach(child => list.push({ id: child.key, ...child.val() }));
+            hymnFeastSchedules = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (currentUserRole === 'admin1' || currentUserRole === 'admin2') {
+                renderEthCalendar();
+            } else if (currentUserRole === 'hymn') {
+                renderDepartmentViews();
+            }
+        });
+
+        rtdb.ref("leaves").on("value", snapshot => {
+            leaveRecords = [];
+            snapshot.forEach(child => leaveRecords.push({ id: child.key, ...child.val() }));
+            if (currentUserRole === 'student' && loggedInStudent) renderStudentPortal();
+        });
+
+        rtdb.ref("followupNotes").on("value", snapshot => {
+            followupNotes = snapshot.val() || {};
+            if (currentUserRole === 'education' || currentUserRole === 'hymn' || currentUserRole === 'prayer') renderDepartmentViews();
+        });
+
+        function toggleLoginMode() {
+            const role = document.getElementById('login-role').value;
+            const label = document.getElementById('login-input-label');
+            const input = document.getElementById('login-password');
+            document.getElementById('login-error').classList.add('hidden');
+            if (role === 'student') {
+                label.textContent = "የመለያ ቁጥር (ID)";
+                input.type = "text";
+                input.placeholder = "መለያ ቁጥር ያስገቡ";
+            } else {
+                label.textContent = "የይለፍ ቃል (Password)";
+                input.type = "password";
+                input.placeholder = "የይለፍ ቃል ያስገቡ";
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            const pass = document.getElementById('login-password').value.trim();
+
+            if (role === 'student') {
+                const found = students.find(s => s.customId && String(s.customId).trim().toLowerCase() === pass.toLowerCase());
+                if (found) {
+                    currentUserRole = 'student';
+                    loggedInStudent = found;
+                    document.getElementById('login-error').classList.add('hidden');
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('app-container').classList.remove('hidden');
+                    document.getElementById('user-role-badge').textContent = `${found.name} (ID: ${found.customId})`;
+                    if (document.getElementById('sp-leave-submitted-date')) {
+                        document.getElementById('sp-leave-submitted-date').value = formatEthiopianDate(new Date());
+                    }
+                    recordLoginEvent('student', `${found.name} (ID: ${found.customId})`);
+                    setupRoleWorkspace();
+                    renderStudentPortal();
+                } else {
+                    const errEl = document.getElementById('login-error');
+                    errEl.textContent = "መለያ ቁጥር አልተገኘም! እባክዎ ትክክለኛውን ID ያስገቡ።";
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (appSettings.passwords[role] === pass) {
+                currentUserRole = role;
+                loggedInStudent = null;
+                document.getElementById('login-error').classList.add('hidden');
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+                document.getElementById('user-role-badge').textContent = ROLE_NAMES[role];
+                recordLoginEvent(role, ROLE_NAMES[role]);
+                setupRoleWorkspace();
+                initRoleApp();
+            } else {
+                const errEl = document.getElementById('login-error');
+                errEl.textContent = "የተሳሳተ የይለፍ ቃል! እባክዎ እንደገና ይሞክሩ።";
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        function logout() {
+            saveStudentFormDraft();
+            pendingLogoDataUrl = null;
+            currentUserRole = null;
+            loggedInStudent = null;
+            document.getElementById('login-password').value = '';
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            applyBrandingToUI();
+        }
+
+        function showOnlySection(sectionId) {
+            ALL_VIEW_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(sectionId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('#bottom-nav-bar .nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.target === sectionId);
+            });
+        }
+
+        function buildRoleBottomNav(items) {
+            const nav = document.getElementById('bottom-nav-bar');
+            if (!items || items.length === 0) {
+                nav.classList.add('hidden');
+                nav.innerHTML = '';
+                return;
+            }
+            nav.classList.remove('hidden');
+            const widthClass = items.length === 2 ? 'w-1/2' : (items.length === 4 ? 'w-1/4' : 'w-1/5');
+            nav.innerHTML = items.map(item => `
+                <button onclick="onRoleNavClick('${item.target}')" class="nav-item flex flex-col items-center text-gray-500 ${widthClass}" data-target="${item.target}">
+                    ${item.svg}
+                    <span class="text-[10px] font-bold">${item.label}</span>
+                </button>
+            `).join('');
+        }
+
+        const SVG_ATTENDANCE = `<svg class="w-5 h-5 mb-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4"/></svg>`;
+        const SVG_CALENDAR = `<svg class="w-5 h-5 mb-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+        const SVG_USERS = `<svg class="w-5 h-5 mb-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`;
+        const SVG_HYMN = `<svg class="w-5 h-5 mb-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>`;
+        const SVG_SETTINGS = `<svg class="w-5 h-5 mb-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+        function setupRoleWorkspace() {
+            if (currentUserRole === 'student') {
+                buildRoleBottomNav([]);
+                showOnlySection('page-student-portal');
+                return;
+            }
+
+            if (currentUserRole === 'admin1') {
+                buildRoleBottomNav([
+                    { target: 'page-students', label: 'ተማሪዎች', svg: SVG_USERS },
+                    { target: 'page-admin1-attendance', label: 'አቴንዳንስ', svg: SVG_ATTENDANCE },
+                    { target: 'page-reports', label: 'ካላንደር', svg: SVG_CALENDAR },
+                    { target: 'page-hymn', label: 'ሪፖርት', svg: SVG_HYMN },
+                    { target: 'page-admin-settings', label: 'ሴቲንግ', svg: SVG_SETTINGS }
+                ]);
+                document.getElementById('admin1-register-box').classList.remove('hidden');
+                document.getElementById('admin1-settings-card').classList.remove('hidden');
+                showOnlySection('page-admin1-attendance');
+                return;
+            }
+
+            if (currentUserRole === 'admin2') {
+                buildRoleBottomNav([
+                    { target: 'page-students', label: 'ተማሪዎች', svg: SVG_USERS },
+                    { target: 'page-reports', label: 'ካላንደር', svg: SVG_CALENDAR },
+                    { target: 'page-hymn', label: 'ሪፖርት', svg: SVG_HYMN },
+                    { target: 'page-admin-settings', label: 'ሴቲንግ', svg: SVG_SETTINGS }
+                ]);
+                document.getElementById('admin1-register-box').classList.add('hidden');
+                document.getElementById('admin1-settings-card').classList.add('hidden');
+                showOnlySection('page-students');
+                return;
+            }
+
+            if (currentUserRole === 'education') {
+                buildRoleBottomNav([
+                    { target: 'dept-edu-attendance', label: 'አቴንዳንስ', svg: SVG_ATTENDANCE },
+                    { target: 'dept-edu-calendar', label: 'ካላንደር', svg: SVG_CALENDAR }
+                ]);
+                showOnlySection('dept-edu-attendance');
+                return;
+            }
+
+            if (currentUserRole === 'hymn') {
+                buildRoleBottomNav([
+                    { target: 'dept-hymn-attendance', label: 'አቴንዳንስ', svg: SVG_ATTENDANCE },
+                    { target: 'dept-hymn-calendar', label: 'ካላንደር', svg: SVG_CALENDAR }
+                ]);
+                showOnlySection('dept-hymn-attendance');
+                return;
+            }
+
+            if (currentUserRole === 'prayer') {
+                buildRoleBottomNav([
+                    { target: 'dept-prayer-attendance', label: 'አቴንዳንስ', svg: SVG_ATTENDANCE },
+                    { target: 'dept-prayer-calendar', label: 'ካላንደር', svg: SVG_CALENDAR }
+                ]);
+                showOnlySection('dept-prayer-attendance');
+            }
+        }
+
+        function onRoleNavClick(targetId) {
+            showOnlySection(targetId);
+            if (targetId === 'page-students') renderStudents();
+            if (targetId === 'page-admin1-attendance') {
+                renderAdmin1AttendanceForm();
+                renderServiceAttendanceIndex();
+            }
+            if (targetId === 'page-reports') renderEthCalendar();
+            if (targetId === 'page-hymn') renderHymnReportsList();
+            if (targetId === 'page-admin-settings') { populateSettingsInputs(); renderLoginLogs(); }
+            if (targetId.startsWith('dept-')) renderDepartmentViews();
+        }
+
+        function initHymnFeastMonthSelectors() {
+            const feastM = document.getElementById('hymn-feast-month');
+            const startM = document.getElementById('hymn-study-start-month');
+            const endM = document.getElementById('hymn-study-end-month');
+            if (!feastM || !startM || !endM) return;
+            if (feastM.options.length === 0) {
+                const opts = ETH_MONTHS.map((name, idx) => `<option value="${idx + 1}">${name}</option>`).join('');
+                feastM.innerHTML = opts;
+                startM.innerHTML = opts;
+                endM.innerHTML = opts;
+                feastM.value = todayEth.month;
+                startM.value = todayEth.month;
+                endM.value = todayEth.month;
+            }
+        }
+
+        document.getElementById('hymn-feast-study-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (currentUserRole !== 'hymn') return;
+
+            const remark = document.getElementById('hymn-feast-remark').value.trim();
+            const feastMonth = Number(document.getElementById('hymn-feast-month').value);
+            const feastDay = Number(document.getElementById('hymn-feast-day').value);
+            const studyStartMonth = Number(document.getElementById('hymn-study-start-month').value);
+            const studyStartDay = Number(document.getElementById('hymn-study-start-day').value);
+            const studyEndMonth = Number(document.getElementById('hymn-study-end-month').value);
+            const studyEndDay = Number(document.getElementById('hymn-study-end-day').value);
+
+            if (!remark) return;
+
+            const entry = {
+                year: todayEth.year,
+                remark,
+                feastMonth,
+                feastDay,
+                feastMonthName: ETH_MONTHS[feastMonth - 1],
+                studyStartMonth,
+                studyStartDay,
+                studyStartMonthName: ETH_MONTHS[studyStartMonth - 1],
+                studyEndMonth,
+                studyEndDay,
+                studyEndMonthName: ETH_MONTHS[studyEndMonth - 1],
+                createdAt: Date.now()
+            };
+
+            rtdb.ref("hymnFeastSchedules").push(entry).then(() => {
+                document.getElementById('hymn-feast-remark').value = '';
+                flashAutoSaveBadge();
+                alert("የንግስ ቀን እና የተከታታይ ጥናት ቀናት ተመዝግበዋል!");
+                renderDepartmentViews();
+            });
+        });
+
+        function deleteHymnFeastSchedule(id) {
+            if (currentUserRole === 'hymn' && confirm("ይህንን የንግስ እና የተከታታይ ጥናት መርሃ-ግብር መሰረዝ ይፈልጋሉ?")) {
+                rtdb.ref("hymnFeastSchedules/" + id).remove();
+            }
+        }
+
+        /* አንድ ቀን በተመረጠው የንግስ/ጥናት መርሃ-ግብር ውስጥ 'feast' (በርገንዲ) ወይም 'study' (ብጫ) መሆኑን መፈተሽ */
+        function getHymnScheduleForDay(year, month, day) {
+            const dayIndex = (month - 1) * 30 + day;
+            let matchedStudy = null;
+
+            for (const sch of hymnFeastSchedules) {
+                const schYear = Number(sch.year) || todayEth.year;
+                if (schYear !== year) continue;
+                if (Number(sch.feastMonth) === month && Number(sch.feastDay) === day) {
+                    return { type: 'feast', schedule: sch };
+                }
+                const startIdx = ((Number(sch.studyStartMonth) || 1) - 1) * 30 + (Number(sch.studyStartDay) || 1);
+                const endIdx = ((Number(sch.studyEndMonth) || 1) - 1) * 30 + (Number(sch.studyEndDay) || 1);
+                if (dayIndex >= startIdx && dayIndex <= endIdx && !matchedStudy) {
+                    matchedStudy = { type: 'study', schedule: sch };
+                }
+            }
+            return matchedStudy;
+        }
+
+        function renderHymnFeastStudyList() {
+            const listEl = document.getElementById('hymn-feast-study-list');
+            if (!listEl) return;
+            if (!hymnFeastSchedules.length) {
+                listEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-2">የተመዘገበ የንግስ ወይም የተከታታይ ጥናት ቀን የለም።</p>`;
+                return;
+            }
+            listEl.innerHTML = hymnFeastSchedules.map(sch => `
+                <div class="p-2.5 rounded-xl border border-amber-300 bg-amber-50/70 flex justify-between items-start gap-2 text-xs">
+                    <div class="space-y-0.5">
+                        <p class="font-extrabold text-gray-900">${sch.remark} <span class="text-[10px] px-2 py-0.5 rounded-full text-white" style="background-color:#800020;">ንግስ፡ ${sch.feastMonthName} ${sch.feastDay}</span></p>
+                        <p class="text-[11px] font-bold text-amber-950">ተከታታይ ጥናት፡ ከ ${sch.studyStartMonthName} ${sch.studyStartDay} እስከ ${sch.studyEndMonthName} ${sch.studyEndDay}</p>
+                    </div>
+                    <button type="button" onclick="deleteHymnFeastSchedule('${sch.id}')" class="text-[10px] bg-red-100 text-red-700 px-2 py-1 rounded-lg font-bold">ሰርዝ</button>
+                </div>
+            `).join('');
+        }
+
+        function initRoleApp() {
+            applyBrandingToUI();
+
+            const yearSelect = document.getElementById('cal-year-select');
+            if (yearSelect) {
+                if (!Array.from(yearSelect.options).some(o => Number(o.value) === currentCalYear)) {
+                    const opt = document.createElement('option');
+                    opt.value = currentCalYear;
+                    opt.textContent = `${currentCalYear} ዓ.ም`;
+                    yearSelect.appendChild(opt);
+                }
+                yearSelect.value = currentCalYear;
+            }
+
+            if (currentUserRole === 'admin1' || currentUserRole === 'admin2') {
+                if (currentUserRole === 'admin1') {
+                    const restored = restoreStudentFormDraft();
+                    if (!restored && !document.getElementById('edit-student-id')?.value) {
+                        setFormFourDigitId(generateUniqueFourDigitId());
+                    }
+                    initServiceRangeSelectors();
+                    renderAdmin1AttendanceForm();
+                    renderServiceAttendanceIndex();
+                }
+                populateSettingsInputs();
+                renderStudents();
+                renderEthCalendar();
+                renderHymnReportsList();
+                renderLoginLogs();
+            } else if (currentUserRole === 'education' || currentUserRole === 'hymn' || currentUserRole === 'prayer') {
+                if (currentUserRole === 'hymn') initHymnFeastMonthSelectors();
+                renderDepartmentViews();
+            }
+        }
+
+        /* ከ ... እስከ ... የኢትዮጵያ ቀን መምረጫ (ለአገልግሎት ስም ዝርዝር ማውጫ) */
+        let rangeSelectorsInitialized = false;
+
+        function populateRangeDayOptions(monthSelectId, daySelectId, defaultDay) {
+            const monthSel = document.getElementById(monthSelectId);
+            const daySel = document.getElementById(daySelectId);
+            if (!monthSel || !daySel) return;
+            const m = Number(monthSel.value) || 1;
+            const maxDays = getEthiopianMonthDays(todayEth.year, m);
+            const prevDay = Number(daySel.value) || defaultDay || 1;
+            let opts = '';
+            for (let d = 1; d <= maxDays; d++) {
+                opts += `<option value="${d}">${d}</option>`;
+            }
+            daySel.innerHTML = opts;
+            daySel.value = Math.min(prevDay, maxDays);
+        }
+
+        function initServiceRangeSelectors() {
+            const startM = document.getElementById('range-start-month');
+            const endM = document.getElementById('range-end-month');
+            const yearBadge = document.getElementById('service-range-year-badge');
+            if (!startM || !endM) return;
+
+            if (yearBadge) yearBadge.textContent = `${todayEth.year} ዓ.ም`;
+
+            if (!rangeSelectorsInitialized) {
+                const monthOpts = ETH_MONTHS.map((name, idx) => `<option value="${idx + 1}">${name}</option>`).join('');
+                startM.innerHTML = monthOpts;
+                endM.innerHTML = monthOpts;
+                startM.value = todayEth.month;
+                endM.value = todayEth.month;
+                populateRangeDayOptions('range-start-month', 'range-start-day', 1);
+                populateRangeDayOptions('range-end-month', 'range-end-day', todayEth.day);
+                rangeSelectorsInitialized = true;
+            }
+        }
+
+        function onRangeDateDropdownChange() {
+            populateRangeDayOptions('range-start-month', 'range-start-day', 1);
+            populateRangeDayOptions('range-end-month', 'range-end-day', todayEth.day);
+            renderServiceAttendanceIndex();
+        }
+
+        function renderServiceAttendanceIndex() {
+            if (currentUserRole !== 'admin1') return;
+            initServiceRangeSelectors();
+
+            const listEl = document.getElementById('service-index-results-list');
+            if (!listEl) return;
+
+            const startMonth = Number(document.getElementById('range-start-month')?.value) || todayEth.month;
+            const startDay = Number(document.getElementById('range-start-day')?.value) || 1;
+            const endMonth = Number(document.getElementById('range-end-month')?.value) || todayEth.month;
+            const endDay = Number(document.getElementById('range-end-day')?.value) || todayEth.day;
+            const serviceFilter = document.getElementById('range-service-filter')?.value || 'all';
+            const searchQuery = (document.getElementById('range-student-search')?.value || '').trim().toLowerCase();
+
+            let startKey, endKey;
+            try {
+                startKey = ethToStorageKey(todayEth.year, startMonth, startDay);
+                endKey = ethToStorageKey(todayEth.year, endMonth, endDay);
+            } catch (_) {
+                listEl.innerHTML = `<p class="text-xs text-red-600 text-center py-3">የቀን ምርጫው ትክክል አይደለም።</p>`;
+                return;
+            }
+            if (startKey > endKey) {
+                const tmp = startKey; startKey = endKey; endKey = tmp;
+            }
+
+            if (!students.length) {
+                listEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-3">የተመዘገበ ተማሪ የለም።</p>`;
+                return;
+            }
+
+            const matchingDateKeys = Object.keys(attendanceRecords).filter(k => k >= startKey && k <= endKey);
+
+            const totalDaysByProgram = {};
+            SERVICE_PROGRAMS.forEach(p => { totalDaysByProgram[p] = 0; });
+
+            matchingDateKeys.forEach(dateKey => {
+                const dayRec = attendanceRecords[dateKey] || {};
+                const programsSeenToday = new Set();
+                Object.values(dayRec).forEach(entry => {
+                    if (entry && entry.program && SERVICE_PROGRAMS.includes(entry.program)) {
+                        programsSeenToday.add(entry.program);
+                    }
+                });
+                programsSeenToday.forEach(p => {
+                    totalDaysByProgram[p] = (totalDaysByProgram[p] || 0) + 1;
+                });
+            });
+
+            const programsToDisplay = serviceFilter === 'all' ? SERVICE_PROGRAMS : [serviceFilter];
+
+            const filteredStudents = students.filter(s => {
+                if (!searchQuery) return true;
+                return (s.name && s.name.toLowerCase().includes(searchQuery)) ||
+                       (s.customId && String(s.customId).toLowerCase().includes(searchQuery)) ||
+                       (s.grade && s.grade.toLowerCase().includes(searchQuery));
+            });
+
+            if (!filteredStudents.length) {
+                listEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-3">በፍለጋው መሰረት ተማሪ አልተገኘም።</p>`;
+                return;
+            }
+
+            listEl.innerHTML = filteredStudents.map(s => {
+                const attendedByProgram = {};
+                SERVICE_PROGRAMS.forEach(p => { attendedByProgram[p] = 0; });
+
+                matchingDateKeys.forEach(dateKey => {
+                    const dayRec = attendanceRecords[dateKey] || {};
+                    const stuEntry = dayRec[s.id];
+                    if (stuEntry && stuEntry.program && (stuEntry.status === 'present' || stuEntry.status === 'late')) {
+                        attendedByProgram[stuEntry.program] = (attendedByProgram[stuEntry.program] || 0) + 1;
+                    }
+                });
+
+                const programRowsHtml = programsToDisplay.map(prog => {
+                    const totalDays = totalDaysByProgram[prog] || 0;
+                    const presentDays = attendedByProgram[prog] || 0;
+                    return `
+                        <div class="flex justify-between items-center py-1 px-2.5 rounded-lg bg-white border border-sky-100">
+                            <span class="font-bold text-gray-800">${prog}</span>
+                            <span class="bg-sky-700 text-white font-extrabold px-2.5 py-0.5 rounded-md text-[11px] tracking-wide">ከ ${totalDays} / ${presentDays}</span>
+                        </div>`;
+                }).join('');
+
+                return `
+                    <div class="p-3 rounded-xl border border-sky-200 bg-sky-50/60 space-y-2 text-xs">
+                        <div class="flex justify-between items-center border-b border-sky-100 pb-1.5">
+                            <span class="font-extrabold text-sky-950">${s.name} ${s.customId ? `<span class="font-mono text-[10px] text-sky-800">(ID: ${s.customId})</span>` : ''}</span>
+                            <span class="text-[10px] font-bold text-sky-900 bg-sky-100 px-2 py-0.5 rounded-full">${s.grade}</span>
+                        </div>
+                        <div class="space-y-1">
+                            ${programRowsHtml}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        let admin1DraftStatuses = {};
+
+        function renderAdmin1AttendanceForm() {
+            if (currentUserRole !== 'admin1') return;
+            const container = document.getElementById('admin1-attendance-student-rows');
+            const dateBadge = document.getElementById('admin1-att-eth-date');
+            const dateInput = document.getElementById('admin1-att-date-label');
+            const program = document.getElementById('admin1-att-program')?.value || 'ትምህርት';
+            if (!container) return;
+
+            const todayLabel = `${todayEth.monthName} ${todayEth.day}, ${todayEth.year} ዓ.ም`;
+            if (dateBadge) dateBadge.textContent = todayLabel;
+            if (dateInput) dateInput.value = todayLabel;
+
+            const storageKey = ethToStorageKey(todayEth.year, todayEth.month, todayEth.day);
+            const savedDay = attendanceRecords[storageKey] || {};
+
+            if (!students.length) {
+                container.innerHTML = `<p class="text-xs text-gray-500 text-center py-3">የተመዘገበ ተማሪ የለም።</p>`;
+                return;
+            }
+
+            container.innerHTML = students.map(s => {
+                const existing = savedDay[s.id];
+                const currentStatus = admin1DraftStatuses[s.id]
+                    || (existing && existing.program === program ? existing.status : 'present');
+
+                return `
+                    <div class="p-2.5 rounded-xl border border-sky-100 bg-sky-50/50 flex flex-col gap-2 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="font-extrabold text-sky-950">${s.name} ${s.customId ? `<span class="font-mono text-[10px] text-sky-800">(ID: ${s.customId})</span>` : ''}</span>
+                            <span class="text-[10px] text-gray-600 font-bold">${s.grade}</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1">
+                            <button type="button" onclick="setAdmin1StudentStatus('${s.id}', 'present')" class="py-1.5 rounded-lg font-bold text-[11px] border ${currentStatus === 'present' ? 'bg-sky-700 text-white border-sky-800' : 'bg-white text-gray-700 border-gray-200'}">ተገኝቷል</button>
+                            <button type="button" onclick="setAdmin1StudentStatus('${s.id}', 'late')" class="py-1.5 rounded-lg font-bold text-[11px] border ${currentStatus === 'late' ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-gray-700 border-gray-200'}">አርፍዷል</button>
+                            <button type="button" onclick="setAdmin1StudentStatus('${s.id}', 'absent')" class="py-1.5 rounded-lg font-bold text-[11px] border ${currentStatus === 'absent' ? 'bg-red-600 text-white border-red-700' : 'bg-white text-gray-700 border-gray-200'}">ቀርቷል</button>
+                            <button type="button" onclick="setAdmin1StudentStatus('${s.id}', 'leave')" class="py-1.5 rounded-lg font-bold text-[11px] border ${currentStatus === 'leave' ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-gray-700 border-gray-200'}">ፍቃድ</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function setAdmin1StudentStatus(studentId, statusVal) {
+            admin1DraftStatuses[studentId] = statusVal;
+            renderAdmin1AttendanceForm();
+        }
+
+        function saveAdmin1Attendance() {
+            if (currentUserRole !== 'admin1') return;
+            const program = document.getElementById('admin1-att-program')?.value || 'ትምህርት';
+            const storageKey = ethToStorageKey(todayEth.year, todayEth.month, todayEth.day);
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            const existingDay = attendanceRecords[storageKey] || {};
+            const updatedDay = { ...existingDay };
+
+            students.forEach(s => {
+                const prev = existingDay[s.id];
+                const statusVal = admin1DraftStatuses[s.id]
+                    || (prev && prev.program === program ? prev.status : 'present');
+                updatedDay[s.id] = {
+                    status: statusVal,
+                    program,
+                    arrivalTime: (statusVal === 'present' || statusVal === 'late') ? ((prev && prev.arrivalTime) || timeStr) : '-',
+                    updatedAt: Date.now()
+                };
+            });
+
+            rtdb.ref(`attendance/${storageKey}`).set(updatedDay).then(() => {
+                admin1DraftStatuses = {};
+                flashAutoSaveBadge();
+                renderServiceAttendanceIndex();
+                alert(`${program} አቴንዳንስ በትክክል ተመዝግቧል!`);
+            }).catch((err) => {
+                alert("ማስቀመጥ አልተቻለም፡ " + (err && err.message ? err.message : "እባክዎ እንደገና ይሞክሩ።"));
+            });
+        }
+
+        function renderStudentCountsSummary() {
+            const totalEl = document.getElementById('summary-total-count');
+            const badgeEl = document.getElementById('summary-total-badge');
+            const maleEl = document.getElementById('summary-male-count');
+            const femaleEl = document.getElementById('summary-female-count');
+            const gradesGrid = document.getElementById('summary-grades-grid');
+            if (!totalEl || !gradesGrid) return;
+
+            const total = students.length;
+            const male = students.filter(s => s.gender === 'ወንድ').length;
+            const female = students.filter(s => s.gender === 'ሴት').length;
+
+            totalEl.textContent = total;
+            if (badgeEl) badgeEl.textContent = `ጠቅላላ፡ ${total}`;
+            if (maleEl) maleEl.textContent = male;
+            if (femaleEl) femaleEl.textContent = female;
+
+            gradesGrid.innerHTML = GRADES_7_TO_12.map(g => {
+                const inGrade = students.filter(s => s.grade === g);
+                const gMale = inGrade.filter(s => s.gender === 'ወንድ').length;
+                const gFemale = inGrade.filter(s => s.gender === 'ሴት').length;
+                return `
+                    <div class="bg-gray-50 p-2 rounded-xl border border-gray-200 flex justify-between items-center">
+                        <span class="font-bold text-sky-950">${g}</span>
+                        <span class="font-extrabold text-sky-800">${inGrade.length} <span class="text-[10px] font-semibold text-gray-600">(ወ:${gMale} / ሴ:${gFemale})</span></span>
+                    </div>`;
+            }).join('');
+        }
+
+        function isOnTimeArrival(timeStr) {
+            if (!timeStr) return false;
+            const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+            if (!match) return true;
+            let hour = Number(match[1]);
+            const min = Number(match[2]);
+            const period = (match[3] || '').toUpperCase();
+            if (period === 'PM' && hour !== 12) hour += 12;
+            if (period === 'AM' && hour === 12) hour = 0;
+            return (hour * 60 + min) <= (9 * 60 + 15);
+        }
+
+        function saveDeptFollowup(deptKey, dateStr, studentId) {
+            const input = document.getElementById(`followup-input-${deptKey}-${studentId}`);
+            if (!input) return;
+            const note = input.value.trim();
+            rtdb.ref(`followupNotes/${deptKey}/${dateStr}/${studentId}`).set({
+                note,
+                updatedAt: Date.now()
+            }).then(() => {
+                flashAutoSaveBadge();
+                alert("የክትትል ማስታወሻ ተቀምጧል!");
+            });
+        }
+
+        function renderDepartmentAttendanceSection(deptType, dateStr, programMatchesFn, prefix) {
+            const dayRecord = attendanceRecords[dateStr] || {};
+            const attending = [];
+            const followup = [];
+
+            students.forEach(s => {
+                const rec = dayRecord[s.id];
+                const prog = rec && rec.program ? rec.program : '';
+                if (!rec || !programMatchesFn(prog)) return;
+
+                if (rec.status === 'present' || rec.status === 'late') {
+                    attending.push({ student: s, rec, onTime: rec.status === 'present' && isOnTimeArrival(rec.arrivalTime) });
+                } else if (rec.status === 'absent') {
+                    followup.push({ student: s, rec, reasonLabel: 'ቀርቷል' });
+                } else if (rec.status === 'leave') {
+                    followup.push({ student: s, rec, reasonLabel: 'ፍቃድ' });
+                }
+            });
+
+            attending.sort((a, b) => {
+                if (a.onTime !== b.onTime) return a.onTime ? -1 : 1;
+                return (a.student.name || '').localeCompare(b.student.name || '', 'am');
+            });
+
+            const totalCount = students.length;
+            const presentCount = attending.length;
+            const onTimeCount = attending.filter(x => x.onTime).length;
+            const rankPercent = presentCount > 0 ? Math.round((onTimeCount / presentCount) * 100) : 0;
+
+            document.getElementById(`${prefix}-stat-total`).textContent = totalCount;
+            document.getElementById(`${prefix}-stat-present`).textContent = presentCount;
+            document.getElementById(`${prefix}-stat-ontime`).textContent = `${onTimeCount} (${rankPercent}%)`;
+            document.getElementById(`${prefix}-stat-followup`).textContent = followup.length;
+
+            const attListEl = document.getElementById(`${prefix}-attending-list`);
+            if (attending.length === 0) {
+                attListEl.innerHTML = `<p class="text-xs text-gray-500 py-2">በዚህ ቀን የተመዘገበ ተማሪ የለም።</p>`;
+            } else {
+                attListEl.innerHTML = attending.map((item, idx) => {
+                    const rankBadge = item.onTime
+                        ? `<span class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full font-extrabold">ራንክ #${idx + 1} • በሰዓቱ</span>`
+                        : `<span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-bold">አርፍዷል</span>`;
+                    return `
+                        <div class="p-3 rounded-xl border border-sky-100 bg-sky-50/50 flex justify-between items-center gap-2 text-xs">
+                            <div>
+                                <p class="font-extrabold text-sky-950">${idx + 1}. ${item.student.name} ${item.student.customId ? `<span class="font-mono text-[10px] text-sky-800">(ID: ${item.student.customId})</span>` : ''}</p>
+                                <p class="text-[11px] text-gray-600 mt-0.5">${item.student.grade} • ሰዓት፡ <strong>${item.rec.arrivalTime || '-'}</strong></p>
+                            </div>
+                            ${rankBadge}
+                        </div>`;
+                }).join('');
+            }
+
+            const fupListEl = document.getElementById(`${prefix}-followup-list`);
+            const savedDeptNotes = (followupNotes[deptType] && followupNotes[deptType][dateStr]) || {};
+            if (followup.length === 0) {
+                fupListEl.innerHTML = `<p class="text-xs text-gray-500 py-2">ክትትል የሚያስፈልገው ተማሪ በዚህ ቀን የለም።</p>`;
+            } else {
+                fupListEl.innerHTML = followup.map(f => {
+                    const existingNote = (savedDeptNotes[f.student.id] && savedDeptNotes[f.student.id].note) || '';
+                    const badgeStyle = f.reasonLabel === 'ፍቃድ' ? 'bg-indigo-600 text-white' : 'bg-red-600 text-white';
+                    return `
+                        <div class="p-3 rounded-xl border border-red-200 bg-red-50/50 space-y-2 text-xs">
+                            <div class="flex justify-between items-center">
+                                <span class="font-extrabold text-red-950">${f.student.name} ${f.student.customId ? `(ID: ${f.student.customId})` : ''}</span>
+                                <span class="text-[10px] ${badgeStyle} px-2 py-0.5 rounded-full font-bold">${f.reasonLabel}</span>
+                            </div>
+                            <p class="text-[11px] text-gray-700">${f.student.grade} • ስልክ፡ <strong>${f.student.phone || '-'}</strong></p>
+                            <div class="flex gap-2">
+                                <input type="text" id="followup-input-${deptType}-${f.student.id}" value="${existingNote.replace(/"/g, '&quot;')}" placeholder="የክትትል ማስታወሻ ያስገቡ..." class="flex-1 p-2 border border-red-200 rounded-lg bg-white text-xs">
+                                <button type="button" onclick="saveDeptFollowup('${deptType}', '${dateStr}', '${f.student.id}')" class="bg-red-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">መዝግብ</button>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+        }
+
+        function changeDeptCalMonth(deptKey, dir) {
+            const st = deptCalState[deptKey];
+            const next = dir === 1 ? nextEthiopianMonth(st.year, st.month) : previousEthiopianMonth(st.year, st.month);
+            st.year = next.year;
+            st.month = next.month;
+            renderDepartmentViews();
+        }
+
+        function renderDeptCalendarGrid(deptKey, gridId, titleId, detailId, filterMode) {
+            const st = deptCalState[deptKey];
+            const calMonth = getEthiopianCalendarMonth(st.year, st.month);
+            document.getElementById(titleId).textContent = `${calMonth.monthName} ${calMonth.year} ዓ.ም`;
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+
+            let html = '';
+            for (let i = 0; i < calMonth.startDay; i++) html += `<div></div>`;
+
+            calMonth.days.forEach(item => {
+                const storageKey = ethToStorageKey(st.year, st.month, item.ethiopianDay);
+                const dayRecord = attendanceRecords[storageKey] || {};
+                const reportText = hymnReports[`${st.year}-${calMonth.monthName}-${item.ethiopianDay}`];
+                const hymnMatch = filterMode === 'hymn' ? getHymnScheduleForDay(st.year, st.month, item.ethiopianDay) : null;
+
+                let matchedPresent = 0, matchedAbsent = 0, matchedLeave = 0;
+                Object.values(dayRecord).forEach(rec => {
+                    const prog = rec.program || '';
+                    const matches = filterMode === 'edu'
+                        ? prog === 'ትምህርት'
+                        : (filterMode === 'hymn' ? prog === 'መዝሙር' : (prog === 'ጸሎት' || prog === 'ትዕዛዘ ትናንትና ጸሎት'));
+                    if (matches) {
+                        if (rec.status === 'present' || rec.status === 'late') matchedPresent++;
+                        else if (rec.status === 'absent') matchedAbsent++;
+                        else if (rec.status === 'leave') matchedLeave++;
+                    }
+                });
+
+                let cellClass = 'bg-gray-50 text-gray-800 border-gray-200';
+                if (hymnMatch && hymnMatch.type === 'feast') {
+                    cellClass = 'hymn-feast-day';
+                } else if (hymnMatch && hymnMatch.type === 'study') {
+                    cellClass = 'hymn-study-day';
+                } else if (matchedPresent > 0 || matchedAbsent > 0 || matchedLeave > 0 || (filterMode === 'hymn' && reportText)) {
+                    cellClass = 'bg-sky-100 text-sky-950 font-extrabold border-sky-300';
+                }
+                if (todayEth.year === st.year && todayEth.month === st.month && todayEth.day === item.ethiopianDay) {
+                    cellClass += ' today-ring';
+                }
+
+                const dot = (!hymnMatch && (matchedPresent > 0 || matchedAbsent > 0 || matchedLeave > 0 || (filterMode === 'hymn' && reportText)))
+                    ? `<span class="w-1.5 h-1.5 rounded-full bg-sky-700 mt-0.5 inline-block"></span>`
+                    : '';
+
+                const schNote = hymnMatch
+                    ? (hymnMatch.type === 'feast'
+                        ? `ንግስ በዓል፡ ${hymnMatch.schedule.remark} (${hymnMatch.schedule.feastMonthName} ${hymnMatch.schedule.feastDay}) • ጥናት፡ ከ ${hymnMatch.schedule.studyStartMonthName} ${hymnMatch.schedule.studyStartDay} እስከ ${hymnMatch.schedule.studyEndMonthName} ${hymnMatch.schedule.studyEndDay}`
+                        : `ተከታታይ ጥናት (${hymnMatch.schedule.remark})፡ ከ ${hymnMatch.schedule.studyStartMonthName} ${hymnMatch.schedule.studyStartDay} እስከ ${hymnMatch.schedule.studyEndMonthName} ${hymnMatch.schedule.studyEndDay}`)
+                    : '';
+
+                html += `<button type="button" onclick="showDeptCalendarDay('${deptKey}', '${detailId}', '${calMonth.monthName}', ${item.ethiopianDay}, ${st.year}, ${matchedPresent}, ${matchedAbsent}, ${matchedLeave}, '${(reportText || '').replace(/'/g, "\\'")}', '${schNote.replace(/'/g, "\\'")}')" class="cal-day p-1.5 rounded-xl border text-center flex flex-col items-center justify-center h-10 ${cellClass}"><span class="text-xs leading-none">${item.ethiopianDay}</span>${dot}</button>`;
+            });
+            grid.innerHTML = html;
+        }
+
+        function showDeptCalendarDay(deptKey, detailId, monthName, day, year, presentCount, absentCount, leaveCount, reportText, schNote) {
+            const el = document.getElementById(detailId);
+            if (!el) return;
+            let extra = `<p class="mt-1">የተገኙ፡ <strong>${presentCount}</strong> • የቀሩ፡ <strong>${absentCount}</strong> • ፍቃድ፡ <strong>${leaveCount}</strong></p>`;
+            if (deptKey === 'hymn' && schNote) {
+                extra += `<p class="mt-1.5 font-extrabold text-gray-900 bg-amber-100 p-2 rounded-lg border border-amber-300">${schNote}</p>`;
+            }
+            if (deptKey === 'hymn' && reportText) {
+                extra += `<p class="mt-1.5 text-sky-900 font-semibold">ሪፖርት፡ ${reportText}</p>`;
+            }
+            el.innerHTML = `<p class="font-extrabold text-sky-950">${monthName} ${day}, ${year} ዓ.ም.</p>${extra}`;
+        }
+
+        function renderDepartmentViews() {
+            const todayStorageKey = ethToStorageKey(todayEth.year, todayEth.month, todayEth.day);
+            const todayLabel = `${todayEth.monthName} ${todayEth.day}, ${todayEth.year} ዓ.ም`;
+            if (currentUserRole === 'education') {
+                if (document.getElementById('edu-selected-eth-label')) document.getElementById('edu-selected-eth-label').textContent = todayLabel;
+                renderDepartmentAttendanceSection('education', todayStorageKey, p => p === 'ትምህርት', 'edu');
+                renderDeptCalendarGrid('edu', 'edu-cal-grid', 'edu-cal-title', 'edu-cal-detail', 'edu');
+            } else if (currentUserRole === 'hymn') {
+                initHymnFeastMonthSelectors();
+                if (document.getElementById('hymn-selected-eth-label')) document.getElementById('hymn-selected-eth-label').textContent = todayLabel;
+                renderDepartmentAttendanceSection('hymn', todayStorageKey, p => p === 'መዝሙር', 'hymn');
+                renderHymnFeastStudyList();
+                renderDeptCalendarGrid('hymn', 'hymn-cal-grid', 'hymn-cal-title', 'hymn-cal-detail', 'hymn');
+                renderDeptHymnReportsList();
+            } else if (currentUserRole === 'prayer') {
+                if (document.getElementById('prayer-selected-eth-label')) document.getElementById('prayer-selected-eth-label').textContent = todayLabel;
+                renderDepartmentAttendanceSection('prayer', todayStorageKey, p => (p === 'ጸሎት' || p === 'ትዕዛዘ ትናንትና ጸሎት'), 'prayer');
+                renderDeptCalendarGrid('prayer', 'prayer-cal-grid', 'prayer-cal-title', 'prayer-cal-detail', 'prayer');
+            }
+        }
+
+        document.getElementById('dept-hymn-report-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (currentUserRole !== 'hymn') return;
+            const month = document.getElementById('dept-hymn-rep-month').value;
+            const day = document.getElementById('dept-hymn-rep-day').value;
+            const desc = document.getElementById('dept-hymn-rep-desc').value.trim();
+            if (!desc) return;
+            rtdb.ref(`hymnReports/${currentCalYear}-${month}-${day}`).set({ description: desc }).then(() => {
+                document.getElementById('dept-hymn-rep-desc').value = '';
+                flashAutoSaveBadge();
+                alert("የመዝሙር / የንግስ ሪፖርት ተመዝግቧል!");
+                renderDepartmentViews();
+            });
+        });
+
+        function renderDeptHymnReportsList() {
+            const list = document.getElementById('dept-hymn-reports-list');
+            if (!list) return;
+            const keys = Object.keys(hymnReports);
+            list.innerHTML = keys.length ? keys.map(k => `
+                <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200 space-y-0.5">
+                    <span class="font-bold text-sky-950">${k.replace(/-/g, ' - ')} ዓ.ም</span>
+                    <p class="text-gray-700">${hymnReports[k]}</p>
+                </div>`).join('') : `<p class="text-gray-500 text-center py-2">ምንም ሪፖርት አልተመዘገበም።</p>`;
+        }
+
+        function changeStudentMonth(dir) {
+            const next = dir === 1 ? nextEthiopianMonth(spCalYear, spCalMonth) : previousEthiopianMonth(spCalYear, spCalMonth);
+            spCalYear = next.year; spCalMonth = next.month;
+            renderStudentPortal();
+        }
+
+        function renderStudentPortal() {
+            if (!loggedInStudent) return;
+            document.getElementById('sp-student-id-badge').textContent = `መለያ ID፡ ${loggedInStudent.customId || '-'}`;
+            document.getElementById('sp-student-name').textContent = loggedInStudent.name;
+            document.getElementById('sp-student-info').textContent = `ክርስትና ስም፡ ${loggedInStudent.christianName} • ${loggedInStudent.grade}`;
+
+            const calMonth = getEthiopianCalendarMonth(spCalYear, spCalMonth);
+            document.getElementById('sp-cal-month-title').textContent = `${calMonth.monthName} ${calMonth.year} ዓ.ም`;
+
+            const grid = document.getElementById('sp-calendar-grid');
+            let html = '';
+            for (let i = 0; i < calMonth.startDay; i++) html += `<div></div>`;
+
+            let presentCount = 0, absentCount = 0, lateCount = 0, leaveCount = 0;
+            calMonth.days.forEach(item => {
+                const storageKey = ethToStorageKey(spCalYear, spCalMonth, item.ethiopianDay);
+                const dayRecord = attendanceRecords[storageKey];
+
+                let cellClass = 'bg-gray-50 text-gray-800 border-gray-200';
+                let statusText = 'አቴንዳንስ አልተያዘም';
+
+                if (dayRecord && Object.keys(dayRecord).length > 0) {
+                    const stuRec = dayRecord[loggedInStudent.id];
+                    if (stuRec && stuRec.status === 'present') {
+                        cellClass = 'bg-sky-600 text-white font-extrabold border-sky-700 shadow-sm';
+                        statusText = `ተገኝተዋል (${stuRec.program || 'አቴንዳንስ'})`;
+                        presentCount++;
+                    } else if (stuRec && stuRec.status === 'late') {
+                        cellClass = 'bg-amber-500 text-white font-extrabold border-amber-600 shadow-sm';
+                        statusText = `አርፍደው ተገኝተዋል (${stuRec.program || 'አቴንዳንስ'})`;
+                        lateCount++;
+                    } else if (stuRec && stuRec.status === 'leave') {
+                        cellClass = 'bg-indigo-600 text-white font-extrabold border-indigo-700 shadow-sm';
+                        statusText = `ፍቃድ ተይዟል (${stuRec.program || 'አቴንዳንስ'})`;
+                        leaveCount++;
+                    } else {
+                        cellClass = 'bg-red-600 text-white font-extrabold border-red-700 shadow-sm';
+                        statusText = 'ቀርተዋል';
+                        absentCount++;
+                    }
+                }
+                if (todayEth.year === spCalYear && todayEth.month === spCalMonth && todayEth.day === item.ethiopianDay) cellClass += ' today-ring';
+                html += `<button type="button" onclick="showStudentDayDetail('${calMonth.monthName}', ${item.ethiopianDay}, ${spCalYear}, '${statusText}')" class="cal-day p-2 rounded-xl border text-center flex items-center justify-center h-10 ${cellClass}"><span class="text-xs">${item.ethiopianDay}</span></button>`;
+            });
+            grid.innerHTML = html;
+            document.getElementById('sp-present-count').textContent = presentCount;
+            document.getElementById('sp-absent-count').textContent = absentCount;
+            document.getElementById('sp-late-count').textContent = lateCount;
+            document.getElementById('sp-leave-count').textContent = leaveCount;
+        }
+
+        function showStudentDayDetail(monthName, day, year, statusText) {
+            document.getElementById('sp-day-detail-box').innerHTML = `<p class="font-bold text-sky-950">${monthName} ${day}, ${year} ዓ.ም.</p><p class="mt-0.5 font-semibold">${statusText}</p>`;
+        }
+
+        function limitStudentReasonSelection(checkbox) {
+            const checked = document.querySelectorAll('input[name="sp-leave-reason-cb"]:checked');
+            const warning = document.getElementById('sp-reason-limit-warning');
+            if (checked.length > 2) { checkbox.checked = false; warning?.classList.remove('hidden'); }
+            else { warning?.classList.add('hidden'); }
+        }
+
+        function countStudentLeavesInMonth(student, ethYear, ethMonth) {
+            if (!student || !ethYear || !ethMonth) return 0;
+            return leaveRecords.filter(l => {
+                if (l.source !== 'student') return false;
+                const sameStudent = (l.studentId && l.studentId === student.id) ||
+                                    (l.studentCustomId && student.customId && String(l.studentCustomId) === String(student.customId)) ||
+                                    (l.submitter && student.name && l.submitter.trim() === student.name.trim());
+                if (!sameStudent) return false;
+                return Number(l.ethYear) === Number(ethYear) && Number(l.ethMonth) === Number(ethMonth);
+            }).length;
+        }
+
+        document.getElementById('student-leave-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (currentUserRole !== 'student' || !loggedInStudent) return;
+
+            const depts = Array.from(document.querySelectorAll('input[name="sp-leave-dept"]:checked')).map(cb => cb.value);
+            const reasons = Array.from(document.querySelectorAll('input[name="sp-leave-reason-cb"]:checked')).map(cb => cb.value);
+            const submittedDate = document.getElementById('sp-leave-submitted-date').value.trim();
+            const duration = document.getElementById('sp-leave-duration').value.trim();
+            const type = document.getElementById('sp-leave-type').value;
+
+            if (!depts.length || !reasons.length) {
+                alert("እባክዎ ፕሮግራም እና ምክንያት ይምረጡ።");
+                return;
+            }
+
+            const maxLeaves = Number(appSettings.monthlyLeaveLimit) > 0 ? Number(appSettings.monthlyLeaveLimit) : 2;
+            if (countStudentLeavesInMonth(loggedInStudent, todayEth.year, todayEth.month) >= maxLeaves) {
+                alert(`በአንድ ወር ውስጥ ከ${maxLeaves} ፍቃድ በላይ መሙላት አይቻልም።`);
+                return;
+            }
+
+            rtdb.ref("leaves").push({
+                submitter: loggedInStudent.name,
+                studentId: loggedInStudent.id,
+                studentCustomId: loggedInStudent.customId || '',
+                grade: loggedInStudent.grade || '',
+                source: 'student',
+                ethYear: todayEth.year,
+                ethMonth: todayEth.month,
+                departments: depts,
+                type,
+                reasons,
+                submittedDate,
+                duration,
+                createdAt: Date.now()
+            }).then(() => {
+                document.getElementById('student-leave-form').reset();
+                document.getElementById('sp-leave-submitted-date').value = formatEthiopianDate(new Date());
+                document.getElementById('sp-reason-limit-warning')?.classList.add('hidden');
+                flashAutoSaveBadge();
+                alert("ድንገተኛ ፍቃድዎ ተልኳል!");
+            });
+        });
+
+        function setGradeFilter(grade) {
+            currentGradeFilter = grade;
+            document.querySelectorAll('.grade-tab').forEach(tab => {
+                tab.className = tab.dataset.grade === grade ? "grade-tab active px-3 py-1.5 rounded-full text-xs font-bold bg-sky-700 text-white whitespace-nowrap" : "grade-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border whitespace-nowrap";
+            });
+            renderStudents();
+        }
+
+        function formatCondoAddress(s) {
+            if (s.project || s.block || s.houseNo) {
+                const parts = [];
+                if (s.project) parts.push(`ፕሮጀክት፡ ${s.project}`);
+                if (s.block) parts.push(`ብሎክ፡ ${s.block}`);
+                if (s.houseNo) parts.push(`ቤት ቁ.፡ ${s.houseNo}`);
+                return parts.join(' • ');
+            }
+            return s.address || '-';
+        }
+
+        function renderStudents() {
+            renderStudentCountsSummary();
+            const list = document.getElementById('students-list');
+            const search = document.getElementById('search-student')?.value.toLowerCase() || '';
+            const serviceFilter = document.getElementById('filter-service')?.value || 'all';
+
+            const filtered = students.filter(s => {
+                const matchesSearch = (s.name && s.name.toLowerCase().includes(search)) ||
+                                      (s.christianName && s.christianName.toLowerCase().includes(search)) ||
+                                      (s.customId && String(s.customId).toLowerCase().includes(search)) ||
+                                      (s.project && s.project.toLowerCase().includes(search)) ||
+                                      (s.block && s.block.toLowerCase().includes(search)) ||
+                                      (s.houseNo && s.houseNo.toLowerCase().includes(search)) ||
+                                      (s.address && s.address.toLowerCase().includes(search)) ||
+                                      (s.grade && s.grade.toLowerCase().includes(search));
+                return matchesSearch && (currentGradeFilter === 'all' || s.grade === currentGradeFilter) && (serviceFilter === 'all' || s.service === serviceFilter);
+            });
+
+            if (document.getElementById('student-count-badge')) document.getElementById('student-count-badge').textContent = `${filtered.length}`;
+            if (!list) return;
+            if (filtered.length === 0) { list.innerHTML = `<p class="text-center text-gray-500 text-xs py-6">ምንም ተማሪ አልተገኘም።</p>`; return; }
+
+            list.innerHTML = filtered.map(s => {
+                const badgeColor = s.service === 'የሚያገለግል' ? 'bg-sky-100 text-sky-900' : 'bg-amber-100 text-amber-800';
+                const adminActions = currentUserRole === 'admin1' ? `
+                    <div class="flex gap-2 mt-2 pt-2 border-t border-gray-100 justify-end">
+                        <button onclick="editStudent('${s.id}')" class="text-[11px] bg-sky-50 text-sky-800 px-2.5 py-1 rounded-lg font-bold border border-sky-200">አስተካክል</button>
+                        <button onclick="deleteStudent('${s.id}')" class="text-[11px] bg-red-50 text-red-700 px-2.5 py-1 rounded-lg font-bold border border-red-200">ሰርዝ</button>
+                    </div>` : '';
+                return `
+                    <div class="bg-white p-3.5 rounded-2xl card-shadow border-l-4 border-sky-700">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-bold text-gray-900 text-sm">${s.name}</h3>
+                                    ${s.customId ? `<span class="text-[11px] bg-sky-100 text-sky-950 border border-sky-300 px-2 py-0.5 rounded-md font-mono font-extrabold">ID: ${s.customId}</span>` : ''}
+                                </div>
+                                <p class="text-[11px] text-gray-600 mt-1">ክርስትና ስም፡ <strong>${s.christianName}</strong> • ${s.gender} (${s.age} ዓመት) • ${s.grade}</p>
+                                <p class="text-[11px] text-gray-500 mt-0.5">${formatCondoAddress(s)}</p>
+                                <p class="text-[11px] text-gray-500 mt-0.5">ስልክ፡ ${s.phone}</p>
+                            </div>
+                            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${s.service}</span>
+                        </div>
+                        ${adminActions}
+                    </div>`;
+            }).join('');
+        }
+
+        document.getElementById('student-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (currentUserRole !== 'admin1') return;
+
+            const submitBtn = document.getElementById('btn-submit-student');
+            const editId = document.getElementById('edit-student-id').value;
+            let chosenId = document.getElementById('student-custom-id').value.trim();
+
+            if (!/^\d{4}$/.test(chosenId)) {
+                chosenId = generateUniqueFourDigitId(editId || null);
+            } else {
+                const duplicate = students.find(st => st.id !== editId && String(st.customId).trim() === chosenId);
+                if (duplicate) {
+                    alert(`ID ${chosenId} ቀድሞ ለሌላ ተማሪ ተሰጥቷል። እባክዎ ሌላ ID ይጠቀሙ ወይም "አዲስ ID" ይጫኑ።`);
+                    return;
+                }
+            }
+
+            const studentName = document.getElementById('student-name').value.trim();
+            const studentData = {
+                name: studentName,
+                christianName: document.getElementById('student-christian-name').value.trim(),
+                gender: document.getElementById('student-gender').value,
+                age: document.getElementById('student-age').value,
+                grade: document.getElementById('student-grade').value,
+                project: document.getElementById('student-project').value.trim(),
+                block: document.getElementById('student-block').value.trim(),
+                houseNo: document.getElementById('student-house-no').value.trim(),
+                customId: chosenId,
+                phone: document.getElementById('student-phone').value.trim(),
+                service: document.getElementById('student-service').value
+            };
+
+            if (submitBtn) submitBtn.disabled = true;
+
+            const targetRef = editId ? rtdb.ref("students/" + editId) : rtdb.ref("students").push();
+            const recordKey = editId || targetRef.key;
+
+            targetRef.set(studentData).then(() => {
+                const newEntry = { id: recordKey, ...studentData };
+                if (editId) {
+                    students = students.map(item => item.id === editId ? newEntry : item);
+                } else {
+                    const exists = students.some(item => item.id === recordKey);
+                    if (!exists) students = [...students, newEntry];
+                }
+                renderStudents();
+                if (currentUserRole === 'admin1') {
+                    renderAdmin1AttendanceForm();
+                    renderServiceAttendanceIndex();
+                }
+                clearStudentFormDraft();
+                resetStudentForm();
+                flashAutoSaveBadge();
+                if (submitBtn) submitBtn.disabled = false;
+                alert(`ተመዝግቧል!\nተማሪ፡ ${studentName}\nየተሰጠው መለያ ID፡ ${chosenId}`);
+            }).catch((err) => {
+                if (submitBtn) submitBtn.disabled = false;
+                alert("መመዝገብ አልተቻለም፡ " + (err && err.message ? err.message : "እባክዎ እንደገና ይሞክሩ።"));
+            });
+        });
+
+        function editStudent(id) {
+            if (currentUserRole !== 'admin1') return;
+            const s = students.find(st => st.id === id);
+            if (!s) return;
+            document.getElementById('reg-form-title').textContent = "መረጃ ማስተካከያ";
+            document.getElementById('edit-student-id').value = s.id;
+            document.getElementById('student-name').value = s.name;
+            document.getElementById('student-christian-name').value = s.christianName;
+            document.getElementById('student-gender').value = s.gender;
+            document.getElementById('student-age').value = s.age;
+            document.getElementById('student-grade').value = s.grade;
+            document.getElementById('student-project').value = s.project || '';
+            document.getElementById('student-block').value = s.block || '';
+            document.getElementById('student-house-no').value = s.houseNo || '';
+            setFormFourDigitId(s.customId || generateUniqueFourDigitId(s.id));
+            document.getElementById('student-phone').value = s.phone;
+            document.getElementById('student-service').value = s.service;
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            saveStudentFormDraft();
+        }
+
+        function resetStudentForm() {
+            clearStudentFormDraft();
+            document.getElementById('reg-form-title').textContent = "አዲስ ተማሪ / አባል መመዝገቢያ (7ኛ - 12ኛ ክፍል)";
+            document.getElementById('edit-student-id').value = '';
+            document.getElementById('student-form').reset();
+            setFormFourDigitId(generateUniqueFourDigitId());
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        function deleteStudent(id) {
+            if (currentUserRole === 'admin1' && confirm("መሰረዝ ይፈልጋሉ?")) {
+                rtdb.ref("students/" + id).remove().then(() => alert("ተሰርዟል!"));
+            }
+        }
+
+        function onYearChange() {
+            currentCalYear = Number(document.getElementById('cal-year-select').value);
+            selectedDayNum = 1;
+            renderEthCalendar();
+        }
+
+        function changeMonth(direction) {
+            const next = direction === 1 ? nextEthiopianMonth(currentCalYear, currentMonth) : previousEthiopianMonth(currentCalYear, currentMonth);
+            currentCalYear = next.year; currentMonth = next.month; selectedDayNum = 1;
+            renderEthCalendar();
+        }
+
+        function renderEthCalendar() {
+            const calMonth = getEthiopianCalendarMonth(currentCalYear, currentMonth);
+            document.getElementById('current-cal-month-title').textContent = `${calMonth.monthName} ${calMonth.year} ዓ.ም`;
+            document.getElementById('today-eth-banner').textContent = `ዛሬ፡ ${formatEthiopianDate()}`;
+            const grid = document.getElementById('eth-calendar-grid');
+            if (!grid) return;
+
+            let html = '';
+            for (let i = 0; i < calMonth.startDay; i++) html += `<div></div>`;
+            calMonth.days.forEach(item => {
+                const d = item.ethiopianDay;
+                const isSelected = d === selectedDayNum;
+                const isToday = (todayEth.year === currentCalYear && todayEth.month === currentMonth && d === todayEth.day);
+                const hasReport = hymnReports[`${currentCalYear}-${calMonth.monthName}-${d}`];
+                const hymnMatch = getHymnScheduleForDay(currentCalYear, currentMonth, d);
+
+                let btnClass = 'bg-gray-50 text-gray-800 border-gray-100 hover:bg-sky-100';
+                if (hymnMatch && hymnMatch.type === 'feast') {
+                    btnClass = 'hymn-feast-day';
+                } else if (hymnMatch && hymnMatch.type === 'study') {
+                    btnClass = 'hymn-study-day';
+                } else if (isSelected) {
+                    btnClass = 'bg-sky-700 text-white font-bold border-sky-900 shadow';
+                } else if (isToday) {
+                    btnClass = 'bg-sky-100 text-sky-950 font-extrabold today-ring';
+                }
+                if (isSelected && hymnMatch) {
+                    btnClass += ' ring-2 ring-sky-900';
+                }
+
+                const iconColor = (isSelected && !hymnMatch) ? 'text-white' : 'text-sky-700';
+                const markIcon = hasReport
+                    ? `<svg class="w-2.5 h-2.5 mt-0.5 ${iconColor}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`
+                    : '';
+
+                html += `<button type="button" onclick="selectEthDay(${d})" class="cal-day p-1.5 rounded-xl border text-center relative flex flex-col items-center justify-center h-10 ${btnClass}"><span class="text-xs leading-none">${d}</span>${markIcon}</button>`;
+            });
+            grid.innerHTML = html;
+            renderSelectedDayInfo();
+        }
+
+        function selectEthDay(day) { selectedDayNum = day; renderEthCalendar(); }
+
+        function renderSelectedDayInfo() {
+            const monthName = ETH_MONTHS[currentMonth - 1];
+            const report = hymnReports[`${currentCalYear}-${monthName}-${selectedDayNum}`];
+            const hymnMatch = getHymnScheduleForDay(currentCalYear, currentMonth, selectedDayNum);
+            document.getElementById('selected-eth-date-title').textContent = `${monthName} ${selectedDayNum}, ${currentCalYear} ዓ.ም.`;
+
+            let parts = [];
+            if (hymnMatch) {
+                const sch = hymnMatch.schedule;
+                parts.push(`<p class="font-extrabold text-gray-900">የንግስ/ክብር በዓል (ሪማርክ)፡ ${sch.remark} — የንግስ ቀን፡ ${sch.feastMonthName} ${sch.feastDay}</p>`);
+                parts.push(`<p class="font-bold text-amber-950 mt-0.5">ተከታታይ ጥናት ቀናት፡ ከ ${sch.studyStartMonthName} ${sch.studyStartDay} እስከ ${sch.studyEndMonthName} ${sch.studyEndDay}</p>`);
+            }
+            if (report) {
+                parts.push(`<p class="mt-1"><strong class="text-sky-900">የንግስ/የመዝሙር ሪፖርት፡</strong> ${report}</p>`);
+            }
+            if (parts.length === 0) {
+                parts.push(`ዝርዝር መርሃ-ግብር ወይም ሪፖርት አልተመዘገበም።`);
+            }
+            document.getElementById('eth-date-content').innerHTML = parts.join('');
+
+            const sumEl = document.getElementById('shared-hymn-schedules-summary');
+            if (sumEl) {
+                sumEl.innerHTML = hymnFeastSchedules.map(sch => `
+                    <div class="p-2 rounded-xl border border-amber-300 bg-amber-50 text-[11px] flex justify-between items-center gap-2">
+                        <div>
+                            <span class="font-extrabold text-gray-900">${sch.remark}</span>
+                            <span class="text-gray-700"> • ጥናት፡ ከ ${sch.studyStartMonthName} ${sch.studyStartDay} እስከ ${sch.studyEndMonthName} ${sch.studyEndDay}</span>
+                        </div>
+                        <span class="text-[10px] font-extrabold text-white px-2 py-0.5 rounded-full shrink-0" style="background-color:#800020;">ንግስ፡ ${sch.feastMonthName} ${sch.feastDay}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderHymnReportsList() {
+            const list = document.getElementById('hymn-reports-list');
+            if (!list) return;
+            const keys = Object.keys(hymnReports);
+            list.innerHTML = keys.length ? keys.map(k => `
+                <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 space-y-1">
+                    <span class="font-bold text-sky-950">${k.replace(/-/g, ' - ')} ዓ.ም</span>
+                    <p class="text-gray-700">${hymnReports[k]}</p>
+                </div>`).join('') : `<p class="text-gray-500 text-center py-3">ምንም የተመዘገበ የንግስ ሪፖርት የለም።</p>`;
+        }
+
+        applyBrandingToUI();
+    </script>
+</body>
+</html>
